@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="th"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ขอความช่วยเหลือฉุกเฉิน — SENTINEL</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="771f446113b12d5a===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'safe': '#156839',
+        'on-safe': '#FFFFFF',
+        'safe-container': '#DCFCE7',
+        'on-safe-container': '#0F4D2A',
+        'caution': '#8A4B00',
+        'on-caution': '#FFFFFF',
+        'caution-container': '#FEF3C7',
+        'on-caution-container': '#5C3200',
+        'danger': '#BA1A1A',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FFDAD6',
+        'on-danger-container': '#7A0C0C',
+        'light-primary': '#00142F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F294A',
+        'light-on-primary-container': '#D5E3FF',
+        'light-secondary': '#006398',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E0F2FE',
+        'light-on-secondary-container': '#003B5C',
+        'light-tertiary': '#004C6E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C9E6FF',
+        'light-on-tertiary-container': '#002C42',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#7A0C0C',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E8EEF5',
+        'light-surface-container-high': '#DCE5F0',
+        'light-surface-container-highest': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#334155',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#0F294A',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#93CCFF',
+        'dark-primary': '#B0C8F1',
+        'dark-on-primary': '#001B3B',
+        'dark-primary-container': '#0F294A',
+        'dark-on-primary-container': '#D5E3FF',
+        'dark-secondary': '#93CCFF',
+        'dark-on-secondary': '#003351',
+        'dark-secondary-container': '#004B73',
+        'dark-on-secondary-container': '#CCE5FF',
+        'dark-tertiary': '#89CEFF',
+        'dark-on-tertiary': '#00344D',
+        'dark-tertiary-container': '#002C42',
+        'dark-on-tertiary-container': '#C9E6FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B1320',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#111B2B',
+        'dark-surface-dim': '#0B1320',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#080E18',
+        'dark-surface-container-low': '#162235',
+        'dark-surface-container': '#1E2B40',
+        'dark-surface-container-high': '#27364F',
+        'dark-surface-container-highest': '#334155',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F1F5F9',
+        'dark-inverse-on-surface': '#0F172A',
+        'dark-inverse-primary': '#0F294A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Prompt"', 'sans-serif'],
+        'headline': ['"Prompt"', 'sans-serif'],
+        'title': ['"Prompt"', 'sans-serif'],
+        'body': ['"Sarabun"', 'sans-serif'],
+        'label': ['"Prompt"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '46px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&amp;family=Sarabun:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto flex flex-col pb-12">
+
+    <header class="bg-danger text-on-danger px-gutter-lg py-gutter-lg flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../home/HomeDashboard.html" aria-label="กลับหน้าหลัก" class="w-11 h-11 rounded-full bg-on-danger/20 text-on-danger inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-headline-md text-on-danger" data-design-text-token="headline-md">ขอความช่วยเหลือฉุกเฉิน</h1>
+      </div>
+      <button type="button" onclick="speakCalmHelp()" aria-label="ฟังคำแนะนำ" class="w-11 h-11 rounded-full bg-on-danger/20 text-on-danger inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-[24px]">volume_up</span>
+      </button>
+    </header>
+
+    <main class="px-gutter-lg pt-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Calm Down & Pause Card -->
+      <section class="rounded-xl bg-danger-container text-on-danger-container p-gutter-xl border border-danger/30 flex flex-col gap-gutter-sm text-center">
+        <span class="material-symbols-outlined text-[48px] mx-auto text-danger">pan_tool</span>
+        <h2 class="font-headline text-headline-md" data-design-text-token="headline-md">ตั้งสติ และหยุดทำรายการทันที</h2>
+        <p class="font-body text-body-lg" data-design-text-token="body-lg">
+          วางสายหรือปิดหน้าจอนั้นไว้ก่อน ยังไม่ต้องโอนเงินและไม่ต้องบอกรหัส OTP ให้ใครครับ/ค่ะ
+        </p>
+      </section>
+
+      <!-- 1. Call Family -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h3 class="font-headline text-title-lg text-light-primary" data-design-text-token="title-lg">1. โทรหาครอบครัวทันที</h3>
+        <a href="tel:0897765432" class="min-h-[64px] w-full px-gutter-lg py-gutter-md rounded-lg bg-light-primary text-light-on-primary flex items-center justify-between shadow-sm">
+          <div class="flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAlRMtNShrzAPbHVBAu6tc7XD0quTu4yiPReLwPScrUNiKeEVW7t2GSLlgRXYQ_H5LbHtQqsjLEk9T36Vb0kQvUxuxwriCndayEFkcrPpx658y2v9B9vV5Ru6uqOH-n570q_EDo0aAZ8I4JlRoLK9Y4gAqKYNJHuIo4JfmXwa4WWzJxWtNMWrzNL6aVcIYAknk6B1qfRXyDAXFfEpLDBngsgjkdjpgF9oeAdef5B1BvqeEj7jarmuaEDbwc2IV9QQY" alt="ปิยะดา ใจดี" class="w-12 h-12 rounded-full object-cover border border-light-inverse-primary" data-stitch-original-src="7efce6c8f37e5bfc===../../images/avatar_family_daughter.jpg">
+            <div>
+              <p class="font-title text-title-md">โทรหา น.ส. ปิยะดา (ลูกสาว)</p>
+              <p class="font-mono text-label-md text-light-inverse-primary tabular-nums">089-776-5432</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[28px]">call</span>
+        </a>
+      </section>
+
+      <!-- 2. Call Cyber Police 1441 -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h3 class="font-headline text-title-lg text-light-primary" data-design-text-token="title-lg">2. สายด่วนตำรวจไซเบอร์ (24 ชม.)</h3>
+        <a href="tel:1441" class="min-h-[64px] w-full px-gutter-lg py-gutter-md rounded-lg bg-light-secondary text-light-on-secondary flex items-center justify-between shadow-sm">
+          <div class="flex items-center gap-gutter-md">
+            <span class="material-symbols-outlined text-[36px]">local_police</span>
+            <div>
+              <p class="font-title text-title-md">โทรสายด่วนศูนย์ AOC 1441</p>
+              <p class="font-body text-body-md text-light-on-secondary/90">ช่วยอายัดบัญชีม้าและให้คำปรึกษา</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[28px]">call</span>
+        </a>
+      </section>
+
+      <!-- 3. Prepare Evidence -->
+      <a href="../cyber-police/CyberPoliceAssist.html" class="min-h-[56px] w-full px-gutter-xl py-gutter-md rounded-md bg-light-surface border border-light-outline text-light-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[24px]">folder_shared</span>
+        <span data-design-text-token="label-lg">เปิดแฟ้มหลักฐานเพื่อเตรียมแจ้งความ</span>
+      </a>
+
+    </main>
+  </div>
+
+  <script>
+    function speakCalmHelp() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance('กรุณาตั้งสติและหยุดทำรายการทันทีนะคะ ยังไม่ต้องโอนเงิน กดปุ่มสีกรมท่าเพื่อโทรหาลูกสาว หรือกดปุ่มสีฟ้าเพื่อโทรสายด่วนตำรวจไซเบอร์ 1441 ค่ะ');
+        u.lang = 'th-TH';
+        u.rate = 0.85;
+        window.speechSynthesis.speak(u);
+      }
+    }
+  </script>
+
+
+</body></html>

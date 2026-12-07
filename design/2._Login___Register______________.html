@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang="th"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เข้าสู่ระบบ — SENTINEL</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="771f446113b12d5a===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'safe': '#156839',
+        'on-safe': '#FFFFFF',
+        'safe-container': '#DCFCE7',
+        'on-safe-container': '#0F4D2A',
+        'caution': '#8A4B00',
+        'on-caution': '#FFFFFF',
+        'caution-container': '#FEF3C7',
+        'on-caution-container': '#5C3200',
+        'danger': '#BA1A1A',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FFDAD6',
+        'on-danger-container': '#7A0C0C',
+        'light-primary': '#00142F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F294A',
+        'light-on-primary-container': '#D5E3FF',
+        'light-secondary': '#006398',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E0F2FE',
+        'light-on-secondary-container': '#003B5C',
+        'light-tertiary': '#004C6E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C9E6FF',
+        'light-on-tertiary-container': '#002C42',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#7A0C0C',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E8EEF5',
+        'light-surface-container-high': '#DCE5F0',
+        'light-surface-container-highest': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#334155',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#0F294A',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#93CCFF',
+        'dark-primary': '#B0C8F1',
+        'dark-on-primary': '#001B3B',
+        'dark-primary-container': '#0F294A',
+        'dark-on-primary-container': '#D5E3FF',
+        'dark-secondary': '#93CCFF',
+        'dark-on-secondary': '#003351',
+        'dark-secondary-container': '#004B73',
+        'dark-on-secondary-container': '#CCE5FF',
+        'dark-tertiary': '#89CEFF',
+        'dark-on-tertiary': '#00344D',
+        'dark-tertiary-container': '#002C42',
+        'dark-on-tertiary-container': '#C9E6FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B1320',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#111B2B',
+        'dark-surface-dim': '#0B1320',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#080E18',
+        'dark-surface-container-low': '#162235',
+        'dark-surface-container': '#1E2B40',
+        'dark-surface-container-high': '#27364F',
+        'dark-surface-container-highest': '#334155',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F1F5F9',
+        'dark-inverse-on-surface': '#0F172A',
+        'dark-inverse-primary': '#0F294A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Prompt"', 'sans-serif'],
+        'headline': ['"Prompt"', 'sans-serif'],
+        'title': ['"Prompt"', 'sans-serif'],
+        'body': ['"Sarabun"', 'sans-serif'],
+        'label': ['"Prompt"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '46px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&amp;family=Sarabun:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-xl">
+
+    <header class="flex items-center justify-between">
+      <a href="../splash/SplashScreen.html" aria-label="ย้อนกลับ" class="w-12 h-12 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant inline-flex items-center justify-center hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+      </a>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[28px] text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;">shield_lock</span>
+        <span class="font-headline text-title-lg text-light-primary" data-design-text-token="title-lg">SENTINEL</span>
+      </div>
+      <div class="w-12"></div>
+    </header>
+
+    <main class="flex flex-col gap-gutter-lg flex-1">
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 class="font-headline text-headline-lg text-light-primary" data-design-text-token="headline-lg">เข้าสู่ระบบอย่างปลอดภัย</h1>
+        <p class="font-body text-body-lg text-light-on-surface-variant" data-design-text-token="body-lg">เลือกบทบาทผู้ใช้งานและกรอกเบอร์โทรศัพท์</p>
+      </div>
+
+      <!-- Role Selection -->
+      <section class="flex flex-col gap-gutter-sm" aria-label="เลือกบทบาทผู้ใช้งาน">
+        <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">ฉันคือ</span>
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <button type="button" onclick="selectRole(&#39;elderly&#39;, this)" class="role-btn min-h-[76px] p-gutter-sm rounded-md bg-light-primary text-light-on-primary border-2 border-light-primary flex flex-col items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[26px]">elderly</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">ผู้สูงอายุ</span>
+          </button>
+          <button type="button" onclick="selectRole(&#39;family&#39;, this)" class="role-btn min-h-[76px] p-gutter-sm rounded-md bg-light-surface text-light-on-surface border border-light-outline-variant flex flex-col items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[26px]">family_restroom</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">ครอบครัว</span>
+          </button>
+          <button type="button" onclick="selectRole(&#39;admin&#39;, this)" class="role-btn min-h-[76px] p-gutter-sm rounded-md bg-light-surface text-light-on-surface border border-light-outline-variant flex flex-col items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[26px]">admin_panel_settings</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">ผู้ดูแลระบบ</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Tabs: Login / Register -->
+      <div class="grid grid-cols-2 p-gutter-xs rounded-md bg-light-surface-container">
+        <button type="button" id="tabLogin" onclick="switchAuthTab(&#39;login&#39;)" class="min-h-[44px] rounded bg-light-surface text-light-primary font-label text-label-lg shadow-sm">
+          <span data-design-text-token="label-lg">เข้าสู่ระบบ</span>
+        </button>
+        <button type="button" id="tabRegister" onclick="switchAuthTab(&#39;register&#39;)" class="min-h-[44px] rounded text-light-on-surface-variant font-label text-label-lg">
+          <span data-design-text-token="label-lg">ลงทะเบียนใหม่</span>
+        </button>
+      </div>
+
+      <!-- Form Card -->
+      <form onsubmit="handleAuth(event)" class="bg-light-surface rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-lg">
+        <div id="nameField" class="hidden">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">ชื่อ-นามสกุล</span>
+            <input type="text" value="คุณสมศรี ใจดี" placeholder="เช่น คุณสมศรี ใจดี" class="min-h-14 px-gutter-lg rounded-md bg-light-surface border border-light-outline text-light-on-surface font-body text-body-lg">
+          </label>
+        </div>
+
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">หมายเลขโทรศัพท์</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-[24px] text-light-outline absolute left-4 pointer-events-none" aria-hidden="true">call</span>
+            <input type="tel" inputmode="numeric" value="081-234-5678" placeholder="08X-XXX-XXXX" class="w-full min-h-14 pl-12 pr-gutter-lg rounded-md bg-light-surface border border-light-outline text-light-on-surface font-mono text-mono-md tabular-nums">
+          </div>
+          <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">ใช้รับรหัสยืนยันตัวตนแบบครั้งเดียว (OTP)</span>
+        </label>
+
+        <div class="rounded-md bg-light-secondary-container text-light-on-secondary-container p-gutter-md flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[22px] shrink-0" aria-hidden="true">lock</span>
+          <p class="font-body text-body-md" data-design-text-token="body-md">
+            ข้อมูลส่วนตัวถูกเข้ารหัส และจะไม่เปิดเผยให้ครอบครัวเห็นหากคุณยังไม่อนุญาต
+          </p>
+        </div>
+
+        <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-[56px] w-full px-gutter-xl py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm shadow-sm hover:bg-light-primary-container transition-colors duration-state-change">
+          <span id="submitBtnText" data-design-text-token="label-lg">เข้าสู่ระบบและยืนยันตัวตน</span>
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">login</span>
+        </button>
+      </form>
+    </main>
+
+  </div>
+
+  <script>
+    function selectRole(role, btn) {
+      document.querySelectorAll('.role-btn').forEach(b => {
+        b.className = 'role-btn min-h-[76px] p-gutter-sm rounded-md bg-light-surface text-light-on-surface border border-light-outline-variant flex flex-col items-center justify-center gap-gutter-xs transition-colors duration-state-change';
+      });
+      btn.className = 'role-btn min-h-[76px] p-gutter-sm rounded-md bg-light-primary text-light-on-primary border-2 border-light-primary flex flex-col items-center justify-center gap-gutter-xs transition-colors duration-state-change';
+      try { localStorage.setItem('sentinel_role', role); } catch (e) {}
+    }
+
+    function switchAuthTab(tab) {
+      const nameField = document.getElementById('nameField');
+      const tabLogin = document.getElementById('tabLogin');
+      const tabRegister = document.getElementById('tabRegister');
+      const submitBtnText = document.getElementById('submitBtnText');
+      if (tab === 'register') {
+        nameField.classList.remove('hidden');
+        tabRegister.className = 'min-h-[44px] rounded bg-light-surface text-light-primary font-label text-label-lg shadow-sm';
+        tabLogin.className = 'min-h-[44px] rounded text-light-on-surface-variant font-label text-label-lg';
+        submitBtnText.textContent = 'สร้างบัญชีผู้ใช้งาน';
+      } else {
+        nameField.classList.add('hidden');
+        tabLogin.className = 'min-h-[44px] rounded bg-light-surface text-light-primary font-label text-label-lg shadow-sm';
+        tabRegister.className = 'min-h-[44px] rounded text-light-on-surface-variant font-label text-label-lg';
+        submitBtnText.textContent = 'เข้าสู่ระบบและยืนยันตัวตน';
+      }
+    }
+
+    function handleAuth(e) {
+      e.preventDefault();
+      window.location.href = '../home/HomeDashboard.html';
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,6 @@
+{
+  "name": "SENTINEL — Smart Elderly Network Threat Intelligence",
+  "description": "ผู้ช่วยดูแลความปลอดภัยออนไลน์สำหรับผู้สูงอายุ ตรวจจับข้อความและลิงก์น่าสงสัย เก็บหลักฐานดิจิทัล และเชื่อมต่อครอบครัวพร้อมตำรวจไซเบอร์",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

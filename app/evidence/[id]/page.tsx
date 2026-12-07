@@ -1,0 +1,202 @@
+'use client';
+
+import React, { use } from 'react';
+import Link from 'next/link';
+import {
+  ArrowLeft,
+  ShieldAlert,
+  AlertTriangle,
+  CheckCircle2,
+  BadgeCheck,
+  Volume2,
+  Shield,
+  Share2,
+} from 'lucide-react';
+import { AppShell } from '@/components/AppShell';
+import { useSentinel } from '@/components/SentinelProvider';
+import { speakThai } from '@/lib/speech';
+
+export default function EvidenceDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
+  const decodedId = decodeURIComponent(id);
+  const { evidenceList, getEvidenceById, settings } = useSentinel();
+
+  const item = getEvidenceById(decodedId) || evidenceList[0];
+
+  if (!item) {
+    return (
+      <AppShell showBottomNav={false}>
+        <div className="p-6 text-center">
+          <p className="font-body text-lg">ไม่พบข้อมูลหลักฐานที่เลือก</p>
+          <Link href="/evidence" className="text-light-secondary underline mt-2 inline-block">
+            กลับไปยังแฟ้มหลักฐาน
+          </Link>
+        </div>
+      </AppShell>
+    );
+  }
+
+  const isDanger = item.level === 'danger';
+  const isCaution = item.level === 'caution';
+
+  const readDetailAloud = () => {
+    const levelDesc = isDanger
+      ? 'พบสัญญาณเสี่ยงสูง'
+      : isCaution
+        ? 'ควรตรวจสอบเพิ่มเติม'
+        : 'ยังไม่พบสัญญาณเสี่ยงชัดเจน';
+    speakThai(
+      `หลักฐานรหัส ${item.shortCode} บันทึกเมื่อวันที่ ${item.dateLabel} เวลา ${item.timeLabel} เป็นรายการ ${item.title} สถานะ ${levelDesc} ค่ะ`,
+      settings.speechSpeed
+    );
+  };
+
+  return (
+    <AppShell showBottomNav={false}>
+      {/* Header */}
+      <header className="bg-light-primary text-light-on-primary px-4 lg:px-6 py-4 lg:rounded-2xl flex items-center justify-between gap-2">
+        <div className="flex items-center gap-3 min-w-0">
+          <Link
+            href="/evidence"
+            aria-label="กลับแฟ้มหลักฐาน"
+            className="w-11 h-11 rounded-full bg-light-primary-container text-light-on-primary inline-flex items-center justify-center shrink-0 hover:opacity-90"
+          >
+            <ArrowLeft className="w-6 h-6" aria-hidden="true" />
+          </Link>
+          <h1 className="font-headline text-xl font-bold text-light-on-primary truncate">
+            รายละเอียดหลักฐาน
+          </h1>
+        </div>
+        <span className="font-mono text-xs bg-light-primary-container px-2.5 py-1 rounded-lg tabular-nums shrink-0">
+          {item.shortCode}
+        </span>
+      </header>
+
+      <main className="px-4 lg:px-0 pt-5 flex flex-col gap-5">
+        {/* Status & Timestamp */}
+        <section className="bg-light-surface rounded-2xl p-5 border border-light-outline-variant shadow-sm flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl font-label text-sm font-semibold whitespace-nowrap ${
+                isDanger
+                  ? 'bg-danger-container text-on-danger-container'
+                  : isCaution
+                    ? 'bg-caution-container text-on-caution-container'
+                    : 'bg-safe-container text-on-safe-container'
+              }`}
+            >
+              {isDanger ? (
+                <ShieldAlert className="w-4 h-4" aria-hidden="true" />
+              ) : isCaution ? (
+                <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+              )}
+              <span>
+                {isDanger
+                  ? 'พบสัญญาณเสี่ยงสูง'
+                  : isCaution
+                    ? 'ควรตรวจสอบเพิ่มเติม'
+                    : 'ยังไม่พบสัญญาณเสี่ยงชัดเจน'}
+              </span>
+            </span>
+
+            <span className="font-label text-xs font-medium text-safe inline-flex items-center gap-1">
+              <BadgeCheck className="w-4 h-4" aria-hidden="true" />
+              <span>ต้นฉบับไม่ถูกแก้ไข</span>
+            </span>
+          </div>
+
+          <h2 className="font-headline text-xl font-bold text-light-primary">
+            {item.title}
+          </h2>
+          <p className="font-mono text-sm text-light-on-surface-variant tabular-nums">
+            บันทึกเมื่อ: {item.dateLabel} · {item.timeLabel}
+          </p>
+
+          <button
+            type="button"
+            onClick={readDetailAloud}
+            className="min-h-[48px] mt-1 px-4 rounded-2xl bg-light-secondary-container text-light-on-secondary-container font-label text-base font-semibold inline-flex items-center justify-center gap-2 hover:opacity-90 cursor-pointer whitespace-nowrap"
+          >
+            <Volume2 className="w-5 h-5" aria-hidden="true" />
+            <span>อ่านรายละเอียดหลักฐานด้วยเสียง</span>
+          </button>
+        </section>
+
+        {/* Desktop 2-column split: Original File vs AI Summary */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Original File (Read-only) */}
+          <section className="bg-light-surface rounded-2xl p-5 border border-light-outline-variant shadow-sm flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-title text-lg font-semibold text-light-primary">
+                ไฟล์ต้นฉบับที่บันทึกไว้
+              </h3>
+              <span className="px-2.5 py-0.5 rounded-lg bg-light-surface-container font-label text-xs font-medium text-light-on-surface-variant whitespace-nowrap">
+                อ่านอย่างเดียว
+              </span>
+            </div>
+
+            <div className="rounded-xl bg-light-surface-container-low p-4 font-body text-base text-light-on-surface break-words leading-relaxed">
+              “{item.originalText}”
+            </div>
+
+            <div className="flex flex-col gap-1.5 pt-1 font-body text-base">
+              <p>
+                <strong className="text-light-primary">ผู้ส่ง / เบอร์:</strong>{' '}
+                <span className="font-mono text-sm">{item.senderOrSource}</span>
+              </p>
+              {item.detectedLink && (
+                <p>
+                  <strong className="text-light-primary">ลิงก์ที่พบ:</strong>{' '}
+                  <span className="font-mono text-sm text-danger break-all">
+                    {item.detectedLink}
+                  </span>
+                </p>
+              )}
+            </div>
+          </section>
+
+          {/* AI Analysis Summary */}
+          <section className="bg-light-surface rounded-2xl p-5 border border-light-outline-variant shadow-sm flex flex-col gap-3">
+            <h3 className="font-title text-lg font-semibold text-light-primary">
+              สรุปผลวิเคราะห์จาก AI
+            </h3>
+            <ul className="flex flex-col gap-2.5 font-body text-base text-light-on-surface">
+              {item.reasons.map((r, i) => (
+                <li key={i} className="flex items-start gap-2">
+                  <span className="font-mono text-sm text-light-secondary font-semibold shrink-0 mt-0.5 tabular-nums">
+                    0{i + 1}.
+                  </span>
+                  <span className="leading-relaxed">{r}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        {/* Actions */}
+        <section className="flex flex-col gap-3">
+          <Link
+            href="/cyber-police"
+            className="min-h-[56px] w-full px-6 py-3.5 rounded-2xl bg-light-primary text-light-on-primary font-label text-base font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:bg-light-primary-container whitespace-nowrap"
+          >
+            <Shield className="w-5 h-5" aria-hidden="true" />
+            <span>นำไปเตรียมแจ้งตำรวจไซเบอร์</span>
+          </Link>
+          <Link
+            href="/family"
+            className="min-h-[52px] w-full px-5 py-3 rounded-2xl bg-light-surface border border-light-outline text-light-primary font-label text-base font-semibold inline-flex items-center justify-center gap-2 hover:bg-light-surface-container-low whitespace-nowrap"
+          >
+            <Share2 className="w-5 h-5" aria-hidden="true" />
+            <span>ส่งสรุปให้ครอบครัว (เมื่อคุณยินยอม)</span>
+          </Link>
+        </section>
+      </main>
+    </AppShell>
+  );
+}

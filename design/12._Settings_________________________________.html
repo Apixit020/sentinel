@@ -1,0 +1,246 @@
+<!DOCTYPE html><html lang="th"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ตั้งค่าความเป็นส่วนตัวและเสียง — SENTINEL</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="771f446113b12d5a===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'safe': '#156839',
+        'on-safe': '#FFFFFF',
+        'safe-container': '#DCFCE7',
+        'on-safe-container': '#0F4D2A',
+        'caution': '#8A4B00',
+        'on-caution': '#FFFFFF',
+        'caution-container': '#FEF3C7',
+        'on-caution-container': '#5C3200',
+        'danger': '#BA1A1A',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FFDAD6',
+        'on-danger-container': '#7A0C0C',
+        'light-primary': '#00142F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F294A',
+        'light-on-primary-container': '#D5E3FF',
+        'light-secondary': '#006398',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E0F2FE',
+        'light-on-secondary-container': '#003B5C',
+        'light-tertiary': '#004C6E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C9E6FF',
+        'light-on-tertiary-container': '#002C42',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#7A0C0C',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E8EEF5',
+        'light-surface-container-high': '#DCE5F0',
+        'light-surface-container-highest': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#334155',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#0F294A',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#93CCFF',
+        'dark-primary': '#B0C8F1',
+        'dark-on-primary': '#001B3B',
+        'dark-primary-container': '#0F294A',
+        'dark-on-primary-container': '#D5E3FF',
+        'dark-secondary': '#93CCFF',
+        'dark-on-secondary': '#003351',
+        'dark-secondary-container': '#004B73',
+        'dark-on-secondary-container': '#CCE5FF',
+        'dark-tertiary': '#89CEFF',
+        'dark-on-tertiary': '#00344D',
+        'dark-tertiary-container': '#002C42',
+        'dark-on-tertiary-container': '#C9E6FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B1320',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#111B2B',
+        'dark-surface-dim': '#0B1320',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#080E18',
+        'dark-surface-container-low': '#162235',
+        'dark-surface-container': '#1E2B40',
+        'dark-surface-container-high': '#27364F',
+        'dark-surface-container-highest': '#334155',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F1F5F9',
+        'dark-inverse-on-surface': '#0F172A',
+        'dark-inverse-primary': '#0F294A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Prompt"', 'sans-serif'],
+        'headline': ['"Prompt"', 'sans-serif'],
+        'title': ['"Prompt"', 'sans-serif'],
+        'body': ['"Sarabun"', 'sans-serif'],
+        'label': ['"Prompt"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '46px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&amp;family=Sarabun:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto flex flex-col pb-12">
+
+    <header class="bg-light-primary text-light-on-primary px-gutter-lg py-gutter-lg flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../home/HomeDashboard.html" aria-label="กลับหน้าหลัก" class="w-11 h-11 rounded-full bg-light-primary-container text-light-on-primary inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-headline-md text-light-on-primary" data-design-text-token="headline-md">ตั้งค่าและความเป็นส่วนตัว</h1>
+      </div>
+    </header>
+
+    <main class="px-gutter-lg pt-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- User Profile Card -->
+      <section class="bg-light-surface rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex items-center gap-gutter-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-qTg7-SG0uSOZoTIA-SV0wnLBaaqiqQEgBfaunzqkV_c2kVPU8RA3_g3ebWllemKvQ652z3qPhIgGstp88aQNbzH5vZGywY4A5Yt2FScFSNL2Z1Ed8IN5sg3CdE5V2W6XxxBWA9KXzCa6eHJ5hZzLmO2RSAAdKCpDKFRtj5mxfBKM_9w6LKe22viDI-RPqxTEfiV2iqSOEj0y1Oje_OtvR9qo4kl0EmhJsj0_opoF08SPjC26Wyrm_Fh8Nkg" alt="คุณสมศรี ใจดี" class="w-14 h-14 rounded-full object-cover border border-light-outline-variant" data-stitch-original-src="0a1c78dec9a7fcc8===../../images/avatar_elderly_user.jpg">
+        <div class="flex-1">
+          <h2 class="font-title text-title-lg text-light-primary" data-design-text-token="title-lg">คุณสมศรี ใจดี</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant">บทบาท: ผู้สูงอายุ • <span class="font-mono">081-234-5678</span></p>
+        </div>
+      </section>
+
+      <!-- Privacy & Consent Controls -->
+      <section class="bg-light-surface rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm text-light-primary">
+          <span class="material-symbols-outlined text-[24px]">verified_user</span>
+          <h3 class="font-headline text-title-lg" data-design-text-token="title-lg">ความเป็นส่วนตัวและความปลอดภัย</h3>
+        </div>
+
+        <label class="flex items-center justify-between gap-gutter-md py-gutter-xs border-b border-light-outline-variant/60">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface">ขออนุญาตก่อนอ่านข้อความ</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">ไม่อ่านแชตหรือ SMS อัตโนมัติ</p>
+          </div>
+          <input type="checkbox" checked disabled class="w-6 h-6 rounded text-light-primary">
+        </label>
+
+        <label class="flex items-center justify-between gap-gutter-md py-gutter-xs border-b border-light-outline-variant/60">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface">ไม่บันทึกสายโทรอัตโนมัติ</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">คุ้มครองความเป็นส่วนตัวทุกการสนทนา</p>
+          </div>
+          <input type="checkbox" checked disabled class="w-6 h-6 rounded text-light-primary">
+        </label>
+
+        <label class="flex items-center justify-between gap-gutter-md py-gutter-xs">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface">เปิดไมโครโฟนเฉพาะตอนกดปุ่ม</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">ไม่ฟังเสียงตลอดเวลา</p>
+          </div>
+          <input type="checkbox" checked class="w-6 h-6 rounded text-light-secondary">
+        </label>
+      </section>
+
+      <!-- Voice Assistant Settings -->
+      <section class="bg-light-surface rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm text-light-primary">
+          <span class="material-symbols-outlined text-[24px]">record_voice_over</span>
+          <h3 class="font-headline text-title-lg" data-design-text-token="title-lg">ผู้ช่วยเสียงภาษาไทย</h3>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface">ความเร็วในการพูด</span>
+          <select class="min-h-[48px] rounded-md border-light-outline font-body text-body-lg">
+            <option selected>ช้าและชัดเจน (แนะนำสำหรับผู้สูงอายุ)</option>
+            <option>ปานกลาง</option>
+          </select>
+        </label>
+
+        <label class="flex items-center justify-between gap-gutter-md py-gutter-xs">
+          <div>
+            <p class="font-title text-title-md text-light-on-surface">แสดงคำบรรยายข้อความเสมอ</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">สำหรับผู้ที่ไม่ได้ยินเสียงชัดเจน</p>
+          </div>
+          <input type="checkbox" checked class="w-6 h-6 rounded text-light-secondary">
+        </label>
+      </section>
+
+      <!-- Sign Out -->
+      <a href="../auth/LoginRegister.html" class="min-h-[52px] w-full rounded-md bg-light-surface border border-light-outline text-danger font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[22px]">logout</span>
+        <span>ออกจากระบบ</span>
+      </a>
+
+    </main>
+  </div>
+
+
+</body></html>

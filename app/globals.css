@@ -1,0 +1,69 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme inline {
+  --color-safe: #156839;
+  --color-on-safe: #FFFFFF;
+  --color-safe-container: #DCFCE7;
+  --color-on-safe-container: #0F4D2A;
+
+  --color-caution: #8A4B00;
+  --color-on-caution: #FFFFFF;
+  --color-caution-container: #FEF3C7;
+  --color-on-caution-container: #5C3200;
+
+  --color-danger: #BA1A1A;
+  --color-on-danger: #FFFFFF;
+  --color-danger-container: #FFDAD6;
+  --color-on-danger-container: #7A0C0C;
+
+  --color-light-primary: #00142F;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #0F294A;
+  --color-light-on-primary-container: #D5E3FF;
+
+  --color-light-secondary: #006398;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #E0F2FE;
+  --color-light-on-secondary-container: #003B5C;
+
+  --color-light-tertiary: #004C6E;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #C9E6FF;
+  --color-light-on-tertiary-container: #002C42;
+
+  --color-light-background: #F8FAFC;
+  --color-light-on-background: #0F172A;
+  --color-light-surface: #FFFFFF;
+  --color-light-surface-dim: #E2E8F0;
+  --color-light-surface-container-low: #F1F5F9;
+  --color-light-surface-container: #E8EEF5;
+  --color-light-surface-container-high: #DCE5F0;
+  --color-light-surface-container-highest: #CBD5E1;
+  --color-light-on-surface: #0F172A;
+  --color-light-on-surface-variant: #334155;
+  --color-light-outline: #64748B;
+  --color-light-outline-variant: #CBD5E1;
+  --color-light-inverse-surface: #0F294A;
+  --color-light-inverse-on-surface: #F8FAFC;
+  --color-light-inverse-primary: #93CCFF;
+
+  --font-display: var(--font-prompt), sans-serif;
+  --font-headline: var(--font-prompt), sans-serif;
+  --font-title: var(--font-prompt), sans-serif;
+  --font-label: var(--font-prompt), sans-serif;
+  --font-body: var(--font-sarabun), sans-serif;
+  --font-mono: var(--font-spline-mono), monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sarabun), sans-serif;
+    background-color: #F8FAFC;
+    color: #0F172A;
+  }
+
+  h1, h2, h3, h4, .font-display, .font-headline, .font-title, .font-label {
+    font-family: var(--font-prompt), sans-serif;
+  }
+}

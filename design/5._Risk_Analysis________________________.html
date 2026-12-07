@@ -1,0 +1,365 @@
+<!DOCTYPE html><html lang="th"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ผลวิเคราะห์ความเสี่ยง — SENTINEL</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="771f446113b12d5a===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'safe': '#156839',
+        'on-safe': '#FFFFFF',
+        'safe-container': '#DCFCE7',
+        'on-safe-container': '#0F4D2A',
+        'caution': '#8A4B00',
+        'on-caution': '#FFFFFF',
+        'caution-container': '#FEF3C7',
+        'on-caution-container': '#5C3200',
+        'danger': '#BA1A1A',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FFDAD6',
+        'on-danger-container': '#7A0C0C',
+        'light-primary': '#00142F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F294A',
+        'light-on-primary-container': '#D5E3FF',
+        'light-secondary': '#006398',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E0F2FE',
+        'light-on-secondary-container': '#003B5C',
+        'light-tertiary': '#004C6E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C9E6FF',
+        'light-on-tertiary-container': '#002C42',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#7A0C0C',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E8EEF5',
+        'light-surface-container-high': '#DCE5F0',
+        'light-surface-container-highest': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#334155',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#0F294A',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#93CCFF',
+        'dark-primary': '#B0C8F1',
+        'dark-on-primary': '#001B3B',
+        'dark-primary-container': '#0F294A',
+        'dark-on-primary-container': '#D5E3FF',
+        'dark-secondary': '#93CCFF',
+        'dark-on-secondary': '#003351',
+        'dark-secondary-container': '#004B73',
+        'dark-on-secondary-container': '#CCE5FF',
+        'dark-tertiary': '#89CEFF',
+        'dark-on-tertiary': '#00344D',
+        'dark-tertiary-container': '#002C42',
+        'dark-on-tertiary-container': '#C9E6FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B1320',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#111B2B',
+        'dark-surface-dim': '#0B1320',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#080E18',
+        'dark-surface-container-low': '#162235',
+        'dark-surface-container': '#1E2B40',
+        'dark-surface-container-high': '#27364F',
+        'dark-surface-container-highest': '#334155',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F1F5F9',
+        'dark-inverse-on-surface': '#0F172A',
+        'dark-inverse-primary': '#0F294A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Prompt"', 'sans-serif'],
+        'headline': ['"Prompt"', 'sans-serif'],
+        'title': ['"Prompt"', 'sans-serif'],
+        'body': ['"Sarabun"', 'sans-serif'],
+        'label': ['"Prompt"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '46px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&amp;family=Sarabun:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto flex flex-col pb-12">
+
+    <header class="bg-light-primary text-light-on-primary px-gutter-lg py-gutter-lg flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../scan/ScanAndCheck.html" aria-label="ย้อนกลับ" class="w-11 h-11 rounded-full bg-light-primary-container text-light-on-primary inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-headline-md text-light-on-primary" data-design-text-token="headline-md">ผลวิเคราะห์ความเสี่ยง</h1>
+      </div>
+      <a href="../home/HomeDashboard.html" aria-label="หน้าหลัก" class="w-11 h-11 rounded-full bg-light-primary-container text-light-on-primary inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-[24px]">home</span>
+      </a>
+    </header>
+
+    <main class="px-gutter-lg pt-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Demo Level Switcher (for testing all 3 levels) -->
+      <div class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container">
+        <button type="button" onclick="renderRisk(&#39;danger&#39;)" class="min-h-[40px] rounded bg-danger text-on-danger font-label text-label-sm">สีแดง (เสี่ยงสูง)</button>
+        <button type="button" onclick="renderRisk(&#39;caution&#39;)" class="min-h-[40px] rounded bg-caution text-on-caution font-label text-label-sm">สีเหลือง (ระวัง)</button>
+        <button type="button" onclick="renderRisk(&#39;safe&#39;)" class="min-h-[40px] rounded bg-safe text-on-safe font-label text-label-sm">สีเขียว (ปกติ)</button>
+      </div>
+
+      <!-- Verdict Banner -->
+      <section id="verdictCard" class="rounded-xl bg-danger-container text-on-danger-container p-gutter-xl border border-danger/30 flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span id="verdictBadge" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-danger text-on-danger font-label text-label-md">
+            <span id="verdictIcon" class="material-symbols-outlined text-[20px]">gpp_maybe</span>
+            <span id="verdictLevelText" data-design-text-token="label-md">พบสัญญาณเสี่ยงสูง</span>
+          </span>
+          <span class="font-mono text-label-sm tabular-nums">07 ธ.ค. 2569</span>
+        </div>
+
+        <h2 id="verdictHeadline" class="font-headline text-headline-md" data-design-text-token="headline-md">
+          ควรหยุดตรวจสอบก่อนโอนเงินหรือกรอกรหัสใด ๆ
+        </h2>
+
+        <p id="verdictNote" class="font-body text-body-lg" data-design-text-token="body-lg">
+          ระบบพบจุดน่าสงสัยหลายข้อตามหลักฐานด้านล่าง จึงแนะนำให้หยุดดำเนินการและสอบถามครอบครัวก่อนครับ/ค่ะ
+        </p>
+
+        <!-- Voice Alert Read-Aloud Button -->
+        <button type="button" onclick="speakVerdict()" class="min-h-[52px] w-full px-gutter-lg py-gutter-sm rounded-md bg-light-surface text-light-primary border border-light-outline-variant font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm shadow-sm">
+          <span class="material-symbols-outlined text-[24px] text-light-secondary">volume_up</span>
+          <span data-design-text-token="label-lg">ฟังคำอธิบายด้วยเสียง (ช้า-ชัดเจน)</span>
+        </button>
+
+        <!-- Subtitle Caption for Accessibility -->
+        <div id="voiceCaption" class="hidden rounded-md bg-light-surface/90 text-light-on-surface p-gutter-md border border-light-outline-variant">
+          <p class="font-label text-label-sm text-light-secondary mb-1">คำบรรยายเสียง:</p>
+          <p id="voiceCaptionText" class="font-body text-body-md"></p>
+        </div>
+      </section>
+
+      <!-- Analyzed Message Preview -->
+      <section class="bg-light-surface rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-sm">
+        <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">ข้อความที่นำมาตรวจสอบ</span>
+        <p id="analyzedContent" class="font-body text-body-md text-light-on-surface bg-light-surface-container-low p-gutter-md rounded-md break-words">
+          บัญชีธนาคารของท่านถูกระงับชั่วคราว กรุณายืนยันตัวตนและกรอกรหัส OTP ภายใน 15 นาที ที่ https://ktb-verify-th.info/otp
+        </p>
+      </section>
+
+      <!-- Evidence-Based Reasons -->
+      <section class="bg-light-surface rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[24px] text-light-primary">fact_check</span>
+          <h3 class="font-headline text-title-lg text-light-primary" data-design-text-token="title-lg">เหตุผลที่ระบบตรวจพบ</h3>
+        </div>
+        <ul id="reasonList" class="flex flex-col gap-gutter-sm font-body text-body-lg text-light-on-surface">
+          <li class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[22px] text-danger shrink-0 mt-1">circle</span>
+            <span>ลิงก์ <span class="font-mono text-mono-md">ktb-verify-th.info</span> ไม่ใช่เว็บไซต์ทางการของธนาคาร</span>
+          </li>
+          <li class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[22px] text-danger shrink-0 mt-1">circle</span>
+            <span>ใช้ถ้อยคำเร่งรัดให้ทำภายใน 15 นาที เพื่อสร้างความตกใจ</span>
+          </li>
+          <li class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[22px] text-danger shrink-0 mt-1">circle</span>
+            <span>ขอให้กรอกรหัส OTP ซึ่งธนาคารไม่มีนโยบายขอผ่านลิงก์ SMS</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Action Buttons -->
+      <section class="flex flex-col gap-gutter-sm">
+        <button type="button" onclick="openSaveModal()" class="min-h-[56px] w-full px-gutter-xl py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm shadow-sm">
+          <span class="material-symbols-outlined text-[24px]">save</span>
+          <span data-design-text-token="label-lg">บันทึกเข้าแฟ้มหลักฐาน</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <a href="../family-connect/FamilyConnect.html" class="min-h-[52px] px-gutter-md py-gutter-sm rounded-md bg-light-secondary-container text-light-on-secondary-container font-label text-label-md inline-flex items-center justify-center gap-gutter-xs text-center">
+            <span class="material-symbols-outlined text-[22px]">family_restroom</span>
+            <span data-design-text-token="label-md">ถามครอบครัว</span>
+          </a>
+          <a href="../device-connect/DeviceConnect.html" class="min-h-[52px] px-gutter-md py-gutter-sm rounded-md bg-light-surface border border-light-outline-variant text-light-primary font-label text-label-md inline-flex items-center justify-center gap-gutter-xs text-center">
+            <span class="material-symbols-outlined text-[22px]">vibration</span>
+            <span data-design-text-token="label-md">ทดสอบเตือน CLIP</span>
+          </a>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Save Confirmation Modal -->
+  <div id="saveModal" class="hidden fixed inset-0 z-50 bg-light-on-surface/50 flex items-center justify-center p-gutter-lg">
+    <div class="w-full max-w-[358px] bg-light-surface rounded-xl p-gutter-xl flex flex-col gap-gutter-md shadow-xl">
+      <div class="flex items-center gap-gutter-sm text-light-primary">
+        <span class="material-symbols-outlined text-[28px]">folder_shared</span>
+        <h3 class="font-headline text-title-lg" data-design-text-token="title-lg">ยืนยันการบันทึกหลักฐาน</h3>
+      </div>
+      <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+        ระบบจะบันทึกข้อความต้นฉบับ วันเวลา และผลวิเคราะห์ AI ไว้ในแฟ้มหลักฐานของคุณโดยไม่แก้ไขข้อมูลต้นฉบับ
+      </p>
+      <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+        <button type="button" onclick="closeSaveModal()" class="min-h-[48px] rounded-md bg-light-surface border border-light-outline text-light-on-surface font-label text-label-lg">ยกเลิก</button>
+        <a href="../evidence-vault/EvidenceVault.html" class="min-h-[48px] rounded-md bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center">ยืนยันบันทึก</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const levels = {
+      danger: {
+        card: 'rounded-xl bg-danger-container text-on-danger-container p-gutter-xl border border-danger/30 flex flex-col gap-gutter-md',
+        badge: 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-danger text-on-danger font-label text-label-md',
+        icon: 'gpp_maybe',
+        levelText: 'พบสัญญาณเสี่ยงสูง',
+        headline: 'ควรหยุดตรวจสอบก่อนโอนเงินหรือกรอกรหัสใด ๆ',
+        note: 'ระบบพบจุดน่าสงสัยหลายข้อตามหลักฐานด้านล่าง จึงแนะนำให้หยุดดำเนินการและสอบถามครอบครัวก่อนครับ/ค่ะ',
+        reasons: [
+          'ลิงก์ ktb-verify-th.info ไม่ใช่เว็บไซต์ทางการของธนาคาร',
+          'ใช้ถ้อยคำเร่งรัดให้ทำภายใน 15 นาที เพื่อสร้างความตกใจ',
+          'ขอให้กรอกรหัส OTP ซึ่งธนาคารไม่มีนโยบายขอผ่านลิงก์ SMS'
+        ]
+      },
+      caution: {
+        card: 'rounded-xl bg-caution-container text-on-caution-container p-gutter-xl border border-caution/30 flex flex-col gap-gutter-md',
+        badge: 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-caution text-on-caution font-label text-label-md',
+        icon: 'warning',
+        levelText: 'ควรตรวจสอบเพิ่มเติม',
+        headline: 'พบข้อมูลที่ยังไม่ชัดเจน ควรเช็กกับแหล่งทางการก่อน',
+        note: 'ยังไม่พบลิงก์อันตรายโดยตรง แต่มีรูปแบบการติดต่อที่ควรสอบถามลูกหลานหรือโทรกลับเบอร์ทางการ',
+        reasons: [
+          'หมายเลขผู้ส่งไม่ได้อยู่ในรายชื่อผู้ติดต่อที่บันทึกไว้',
+          'มีการขอให้เพิ่มเพื่อนทางแชตเพื่อชำระค่าธรรมเนียม',
+          'ควรตรวจสอบเลขพัสดุผ่านแอปขนส่งทางการโดยตรง'
+        ]
+      },
+      safe: {
+        card: 'rounded-xl bg-safe-container text-on-safe-container p-gutter-xl border border-safe/30 flex flex-col gap-gutter-md',
+        badge: 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-safe text-on-safe font-label text-label-md',
+        icon: 'check_circle',
+        levelText: 'ยังไม่พบสัญญาณเสี่ยงชัดเจน',
+        headline: 'ข้อความนี้ดูปกติ แต่ควรระมัดระวังเสมอ',
+        note: 'ไม่พบลิงก์น่าสงสัยหรือการขอรหัสผ่าน แต่หากยังรู้สึกไม่มั่นใจ สามารถโทรสอบถามหน่วยงานโดยตรงได้ครับ/ค่ะ',
+        reasons: [
+          'ไม่พบลิงก์เว็บไซต์ภายนอกหรือคำขอให้โอนเงิน',
+          'ไม่มีการเร่งรัดให้เปิดเผยรหัส OTP หรือข้อมูลบัตรประชาชน',
+          'เนื้อหาสอดคล้องกับข้อความแจ้งเตือนนัดหมายทั่วไป'
+        ]
+      }
+    };
+
+    let currentLevel = 'danger';
+    try {
+      const savedPreset = localStorage.getItem('sentinel_scan_preset');
+      if (savedPreset && levels[savedPreset]) currentLevel = savedPreset;
+      const savedText = localStorage.getItem('sentinel_scan_text');
+      if (savedText) document.getElementById('analyzedContent').textContent = savedText;
+    } catch (e) {}
+
+    function renderRisk(lvl) {
+      currentLevel = lvl;
+      const d = levels[lvl];
+      document.getElementById('verdictCard').className = d.card;
+      document.getElementById('verdictBadge').className = d.badge;
+      document.getElementById('verdictIcon').textContent = d.icon;
+      document.getElementById('verdictLevelText').textContent = d.levelText;
+      document.getElementById('verdictHeadline').textContent = d.headline;
+      document.getElementById('verdictNote').textContent = d.note;
+      const ul = document.getElementById('reasonList');
+      ul.innerHTML = d.reasons.map(r => `<li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-[22px] shrink-0 mt-1">circle</span><span>${r}</span></li>`).join('');
+    }
+    renderRisk(currentLevel);
+
+    function speakVerdict() {
+      const d = levels[currentLevel];
+      const msg = d.levelText + ' ' + d.headline + ' เหตุผลที่ตรวจพบคือ ' + d.reasons.join(' และ ');
+      document.getElementById('voiceCaption').classList.remove('hidden');
+      document.getElementById('voiceCaptionText').textContent = msg;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(msg);
+        u.lang = 'th-TH';
+        u.rate = 0.85;
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function openSaveModal() { document.getElementById('saveModal').classList.remove('hidden'); }
+    function closeSaveModal() { document.getElementById('saveModal').classList.add('hidden'); }
+  </script>
+
+
+</body></html>
