@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -9,21 +9,42 @@ import {
   Phone,
   Shield,
   FolderLock,
+  BellRing,
+  Loader2,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { AvatarImage } from '@/components/SentinelMedia';
 import { useSentinel } from '@/components/SentinelProvider';
+import { DEFAULT_USER_SETTINGS } from '@/lib/sentinel-types';
 import { speakThai } from '@/lib/speech';
 
 export default function EmergencyHelpPage() {
-  const { familyMembers, settings } = useSentinel();
-  const primaryMember = familyMembers[0];
+  const { familyLinks, user, sendEmergencyAlertToFamily } = useSentinel();
+  const settings = user?.settings || DEFAULT_USER_SETTINGS;
+  const primaryLink = familyLinks[0];
+
+  const [sendingAlert, setSendingAlert] = useState(false);
+  const [alertSentCount, setAlertSentCount] = useState<number | null>(null);
+  const [alertError, setAlertError] = useState('');
 
   const speakCalmHelp = () => {
     speakThai(
-      'กรุณาตั้งสติและหยุดทำรายการทันทีนะคะ ยังไม่ต้องโอนเงิน กดปุ่มสีกรมท่าเพื่อโทรหาครอบครัว หรือกดปุ่มสีฟ้าเพื่อโทรสายด่วนตำรวจไซเบอร์ 1441 ค่ะ',
+      'กรุณาตั้งสติและหยุดทำรายการทันทีนะคะ ยังไม่ต้องโอนเงิน กดปุ่มส่งแจ้งเตือนฉุกเฉินหรือโทรหาครอบครัว หรือกดปุ่มสีฟ้าเพื่อโทรสายด่วนตำรวจไซเบอร์ 1441 ค่ะ',
       settings.speechSpeed
     );
+  };
+
+  const handleTriggerEmergencyAlert = async () => {
+    setSendingAlert(true);
+    setAlertError('');
+    try {
+      const count = await sendEmergencyAlertToFamily();
+      setAlertSentCount(count);
+    } catch (err) {
+      setAlertError(err instanceof Error ? err.message : 'ไม่สามารถส่งแจ้งเตือนได้');
+    } finally {
+      setSendingAlert(false);
+    }
   };
 
   return (
@@ -67,33 +88,73 @@ export default function EmergencyHelpPage() {
           </p>
         </section>
 
+        {/* Real-time Emergency Alert to Family */}
+        {user?.role === 'elderly' && (
+          <section className="flex flex-col gap-2.5">
+            <button
+              type="button"
+              disabled={sendingAlert}
+              onClick={handleTriggerEmergencyAlert}
+              className="min-h-[60px] w-full px-5 py-3.5 rounded-2xl bg-danger text-on-danger font-label text-base font-semibold inline-flex items-center justify-center gap-2.5 shadow-sm hover:opacity-95 cursor-pointer"
+            >
+              {sendingAlert ? (
+                <Loader2 className="w-6 h-6 animate-spin" aria-hidden="true" />
+              ) : (
+                <BellRing className="w-6 h-6" aria-hidden="true" />
+              )}
+              <span>ส่งแจ้งเตือนฉุกเฉินเข้าแดชบอร์ดครอบครัวทันที</span>
+            </button>
+            {alertSentCount !== null && (
+              <p className="rounded-xl bg-safe-container text-on-safe-container p-3.5 font-body text-base text-center">
+                {alertSentCount > 0
+                  ? `ส่งแจ้งเตือนฉุกเฉินถึงครอบครัวจำนวน ${alertSentCount} คนเรียบร้อยแล้ว`
+                  : 'ยังไม่มีสมาชิกครอบครัวที่เปิดรับแจ้งเตือนฉุกเฉิน — กรุณาโทรหาครอบครัวหรือสายด่วน 1441 ด้านล่าง'}
+              </p>
+            )}
+            {alertError && (
+              <p className="rounded-xl bg-danger-container text-on-danger-container p-3 text-sm text-center">
+                {alertError}
+              </p>
+            )}
+          </section>
+        )}
+
         {/* 1. Call Family */}
-        {primaryMember && (
+        {primaryLink && (
           <section className="flex flex-col gap-2.5">
             <h3 className="font-headline text-xl font-semibold text-light-primary">
               1. โทรหาครอบครัวทันที
             </h3>
-            <a
-              href={`tel:${primaryMember.phone.replace(/[^0-9]/g, '')}`}
-              className="min-h-[72px] w-full px-5 py-3.5 rounded-2xl bg-light-primary text-light-on-primary flex items-center justify-between gap-3 shadow-sm hover:bg-light-primary-container transition-colors"
-            >
-              <div className="flex items-center gap-3.5 min-w-0">
-                <AvatarImage
-                  variant={primaryMember.avatarKey}
-                  alt={primaryMember.name}
-                  className="w-12 h-12 rounded-full border border-light-inverse-primary"
-                />
-                <div className="min-w-0">
-                  <p className="font-title text-lg font-semibold truncate">
-                    โทรหา {primaryMember.name} ({primaryMember.relation})
-                  </p>
-                  <p className="font-mono text-sm text-light-inverse-primary tabular-nums">
-                    {primaryMember.phone}
-                  </p>
+            {primaryLink.familyPhone ? (
+              <a
+                href={`tel:${primaryLink.familyPhone.replace(/[^0-9+]/g, '')}`}
+                className="min-h-[72px] w-full px-5 py-3.5 rounded-2xl bg-light-primary text-light-on-primary flex items-center justify-between gap-3 shadow-sm hover:bg-light-primary-container transition-colors"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <AvatarImage
+                    variant="daughter"
+                    alt={primaryLink.familyName}
+                    className="w-12 h-12 rounded-full border border-light-inverse-primary"
+                  />
+                  <div className="min-w-0">
+                    <p className="font-title text-lg font-semibold truncate">
+                      โทรหา {primaryLink.familyName} ({primaryLink.relation})
+                    </p>
+                    <p className="font-mono text-sm text-light-inverse-primary tabular-nums">
+                      {primaryLink.familyPhone}
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <Phone className="w-7 h-7 shrink-0" aria-hidden="true" />
-            </a>
+                <Phone className="w-7 h-7 shrink-0" aria-hidden="true" />
+              </a>
+            ) : (
+              <Link
+                href="/family"
+                className="min-h-[56px] w-full px-5 py-3 rounded-2xl bg-light-surface border border-light-outline text-light-primary font-label text-base font-semibold inline-flex items-center justify-center"
+              >
+                ดูรายชื่อครอบครัวที่เชื่อมต่อ ({primaryLink.familyName})
+              </Link>
+            )}
           </section>
         )}
 

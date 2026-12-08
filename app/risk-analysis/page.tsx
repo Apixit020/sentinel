@@ -13,13 +13,18 @@ import {
   FileCheck2,
   Save,
   Users,
-  Vibrate,
+  Share2,
   FolderLock,
+  Loader2,
+  ThumbsUp,
+  ThumbsDown,
+  HelpCircle,
+  ScanText,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { useSentinel } from '@/components/SentinelProvider';
-import { RISK_PRESETS, RiskLevel } from '@/lib/sentinel-types';
-import { speakThai, stopThaiSpeech } from '@/lib/speech';
+import { DEFAULT_USER_SETTINGS, FeedbackRating, RiskLevel } from '@/lib/sentinel-types';
+import { speakThai } from '@/lib/speech';
 
 const LEVEL_STYLES: Record<
   RiskLevel,
@@ -56,24 +61,57 @@ const LEVEL_STYLES: Record<
 
 export default function RiskAnalysisPage() {
   const router = useRouter();
-  const { currentAnalysis, setCurrentAnalysis, saveAnalysisToVault, settings } = useSentinel();
+  const { currentAnalysis, saveAnalysisToVault, submitFeedback, user } = useSentinel();
+  const settings = user?.settings || DEFAULT_USER_SETTINGS;
 
   const [showCaption, setShowCaption] = useState(settings.alwaysShowCaptions);
   const [spokenText, setSpokenText] = useState('');
   const [saveModalOpen, setSaveModalOpen] = useState(false);
+  const [shareWithFamily, setShareWithFamily] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [shareToast, setShareToast] = useState('');
+
+  // Beta feedback state
+  const [feedbackRating, setFeedbackRating] = useState<FeedbackRating | null>(null);
+  const [feedbackComment, setFeedbackComment] = useState('');
+  const [feedbackSent, setFeedbackSent] = useState(false);
+  const [feedbackSubmitting, setFeedbackSubmitting] = useState(false);
+
+  if (!currentAnalysis) {
+    return (
+      <AppShell showBottomNav={false}>
+        <header className="bg-light-primary text-light-on-primary px-4 lg:px-6 py-4 lg:rounded-2xl flex items-center justify-between">
+          <Link
+            href="/home"
+            className="w-11 h-11 rounded-full bg-light-primary-container text-light-on-primary inline-flex items-center justify-center"
+            aria-label="กลับหน้าหลัก"
+          >
+            <ArrowLeft className="w-6 h-6" aria-hidden="true" />
+          </Link>
+          <h1 className="font-headline text-xl font-bold">ผลวิเคราะห์ความเสี่ยง</h1>
+          <div className="w-11" />
+        </header>
+        <main className="px-4 py-12 flex flex-col items-center text-center gap-4">
+          <p className="font-title text-xl text-light-primary font-semibold">
+            ยังไม่มีผลการตรวจสอบในรอบนี้
+          </p>
+          <p className="font-body text-base text-light-on-surface-variant">
+            กรุณาส่งข้อความ ลิงก์ หรือรูปภาพเพื่อเริ่มวิเคราะห์ความเสี่ยงก่อนครับ/ค่ะ
+          </p>
+          <Link
+            href="/scan"
+            className="min-h-[52px] px-6 rounded-2xl bg-light-primary text-light-on-primary font-label text-base font-semibold inline-flex items-center gap-2"
+          >
+            <ScanText className="w-5 h-5" aria-hidden="true" />
+            <span>ไปหน้าตรวจสอบความเสี่ยง</span>
+          </Link>
+        </main>
+      </AppShell>
+    );
+  }
 
   const style = LEVEL_STYLES[currentAnalysis.level];
   const VerdictIcon = style.icon;
-
-  const switchDemoLevel = (lvl: RiskLevel) => {
-    stopThaiSpeech();
-    const preset = RISK_PRESETS[lvl];
-    setCurrentAnalysis({
-      ...currentAnalysis,
-      ...preset,
-    });
-    setSpokenText('');
-  };
 
   const handleSpeakVerdict = () => {
     const msg = `${style.levelText} ${currentAnalysis.headline} เหตุผลที่ตรวจพบคือ ${currentAnalysis.reasons.join(' และ ')}`;
@@ -82,10 +120,53 @@ export default function RiskAnalysisPage() {
     speakThai(msg, settings.speechSpeed);
   };
 
-  const handleConfirmSave = () => {
-    saveAnalysisToVault(currentAnalysis);
-    setSaveModalOpen(false);
-    router.push('/evidence');
+  const handleConfirmSave = async () => {
+    setSaving(true);
+    try {
+      await saveAnalysisToVault(currentAnalysis, shareWithFamily);
+      setSaveModalOpen(false);
+      router.push('/evidence');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleWebShareToFamily = async () => {
+    const shareText = `[SENTINEL เตือนภัยออนไลน์]\nระดับ: ${style.levelText}\nหัวข้อ: ${currentAnalysis.title}\nคำแนะนำ: ${currentAnalysis.headline}\nข้อความที่ตรวจ: ${currentAnalysis.analyzedText}`;
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: `SENTINEL: ${currentAnalysis.title}`,
+          text: shareText,
+        });
+        setShareToast('เปิดหน้าต่างแชร์ให้ครอบครัวเรียบร้อยแล้ว');
+        return;
+      } catch {
+        // Fallback to clipboard if user cancels or share unavailable
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setShareToast('คัดลอกสรุปผลวิเคราะห์แล้ว สามารถนำไปวางส่งใน LINE ให้ครอบครัวได้ทันที');
+    } catch {
+      setShareToast('ไม่สามารถคัดลอกอัตโนมัติได้');
+    }
+  };
+
+  const handleSubmitFeedback = async (rating: FeedbackRating) => {
+    setFeedbackRating(rating);
+    setFeedbackSubmitting(true);
+    try {
+      await submitFeedback(
+        rating,
+        feedbackComment,
+        currentAnalysis.title,
+        currentAnalysis.level
+      );
+      setFeedbackSent(true);
+    } finally {
+      setFeedbackSubmitting(false);
+    }
   };
 
   return (
@@ -114,43 +195,6 @@ export default function RiskAnalysisPage() {
       </header>
 
       <main className="px-4 lg:px-0 pt-5 flex flex-col gap-5">
-        {/* Demo Level Switcher (for testing all 3 levels) */}
-        <div className="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-light-surface-container">
-          <button
-            type="button"
-            onClick={() => switchDemoLevel('danger')}
-            className={`min-h-[42px] rounded-xl font-label text-xs sm:text-sm font-semibold transition-opacity cursor-pointer whitespace-nowrap ${
-              currentAnalysis.level === 'danger'
-                ? 'bg-danger text-on-danger shadow-sm'
-                : 'bg-danger/80 text-on-danger opacity-80 hover:opacity-100'
-            }`}
-          >
-            สีแดง (เสี่ยงสูง)
-          </button>
-          <button
-            type="button"
-            onClick={() => switchDemoLevel('caution')}
-            className={`min-h-[42px] rounded-xl font-label text-xs sm:text-sm font-semibold transition-opacity cursor-pointer whitespace-nowrap ${
-              currentAnalysis.level === 'caution'
-                ? 'bg-caution text-on-caution shadow-sm'
-                : 'bg-caution/80 text-on-caution opacity-80 hover:opacity-100'
-            }`}
-          >
-            สีเหลือง (ระวัง)
-          </button>
-          <button
-            type="button"
-            onClick={() => switchDemoLevel('safe')}
-            className={`min-h-[42px] rounded-xl font-label text-xs sm:text-sm font-semibold transition-opacity cursor-pointer whitespace-nowrap ${
-              currentAnalysis.level === 'safe'
-                ? 'bg-safe text-on-safe shadow-sm'
-                : 'bg-safe/80 text-on-safe opacity-80 hover:opacity-100'
-            }`}
-          >
-            สีเขียว (ปกติ)
-          </button>
-        </div>
-
         {/* Verdict Banner */}
         <section className={`rounded-3xl p-6 border flex flex-col gap-4 ${style.card}`}>
           <div className="flex items-center justify-between gap-2">
@@ -161,7 +205,7 @@ export default function RiskAnalysisPage() {
               <span>{style.levelText}</span>
             </span>
             <span className="font-mono text-xs tabular-nums">
-              {currentAnalysis.analyzedAtDate}
+              {currentAnalysis.analyzedAtDate} · {currentAnalysis.analyzedAtTime}
             </span>
           </div>
 
@@ -247,22 +291,93 @@ export default function RiskAnalysisPage() {
             <span>บันทึกเข้าแฟ้มหลักฐาน</span>
           </button>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={handleWebShareToFamily}
+              className="min-h-[52px] px-4 py-2.5 rounded-2xl bg-light-secondary-container text-light-on-secondary-container font-label text-base font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-90 cursor-pointer whitespace-nowrap"
+            >
+              <Share2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <span>แชร์ให้ครอบครัว (LINE)</span>
+            </button>
             <Link
               href="/family"
-              className="min-h-[52px] px-4 py-2.5 rounded-2xl bg-light-secondary-container text-light-on-secondary-container font-label text-sm sm:text-base font-semibold inline-flex items-center justify-center gap-1.5 text-center hover:opacity-90 whitespace-nowrap"
+              className="min-h-[52px] px-4 py-2.5 rounded-2xl bg-light-surface border border-light-outline-variant text-light-primary font-label text-base font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-light-surface-container-low whitespace-nowrap"
             >
               <Users className="w-5 h-5 shrink-0" aria-hidden="true" />
-              <span>ถามครอบครัว</span>
-            </Link>
-            <Link
-              href="/device-connect"
-              className="min-h-[52px] px-4 py-2.5 rounded-2xl bg-light-surface border border-light-outline-variant text-light-primary font-label text-sm sm:text-base font-semibold inline-flex items-center justify-center gap-1.5 text-center hover:bg-light-surface-container-low whitespace-nowrap"
-            >
-              <Vibrate className="w-5 h-5 shrink-0" aria-hidden="true" />
-              <span>ทดสอบเตือน CLIP</span>
+              <span>ส่งในแอปครอบครัว</span>
             </Link>
           </div>
+
+          {shareToast && (
+            <p className="rounded-xl bg-safe-container text-on-safe-container px-4 py-2.5 font-body text-sm text-center">
+              {shareToast}
+            </p>
+          )}
+        </section>
+
+        {/* Beta Tester Feedback Widget */}
+        <section className="bg-light-surface rounded-2xl p-5 border border-light-outline-variant shadow-sm flex flex-col gap-3">
+          <h3 className="font-title text-lg font-semibold text-light-primary">
+            ผลวิเคราะห์นี้ช่วยคุณได้หรือไม่? (สำหรับปรับปรุงรุ่น Beta)
+          </h3>
+
+          {feedbackSent ? (
+            <p className="rounded-xl bg-safe-container text-on-safe-container p-3.5 font-body text-base">
+              ขอบคุณสำหรับความคิดเห็นครับ/ค่ะ ระบบบันทึกข้อมูลเรียบร้อยแล้ว
+            </p>
+          ) : (
+            <>
+              <input
+                type="text"
+                value={feedbackComment}
+                onChange={(e) => setFeedbackComment(e.target.value)}
+                placeholder="ข้อเสนอแนะเพิ่มเติม (ไม่บังคับ)"
+                className="min-h-[44px] px-3.5 rounded-xl border border-light-outline font-body text-base"
+              />
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  disabled={feedbackSubmitting}
+                  onClick={() => handleSubmitFeedback('helpful')}
+                  className={`min-h-[46px] px-2 rounded-xl border font-label text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                    feedbackRating === 'helpful'
+                      ? 'bg-safe-container border-safe text-on-safe-container'
+                      : 'bg-light-surface-container-low border-light-outline-variant text-light-on-surface'
+                  }`}
+                >
+                  <ThumbsUp className="w-4 h-4" aria-hidden="true" />
+                  <span>แม่นยำ/ช่วยได้</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={feedbackSubmitting}
+                  onClick={() => handleSubmitFeedback('confusing')}
+                  className={`min-h-[46px] px-2 rounded-xl border font-label text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                    feedbackRating === 'confusing'
+                      ? 'bg-caution-container border-caution text-on-caution-container'
+                      : 'bg-light-surface-container-low border-light-outline-variant text-light-on-surface'
+                  }`}
+                >
+                  <HelpCircle className="w-4 h-4" aria-hidden="true" />
+                  <span>เข้าใจยาก</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={feedbackSubmitting}
+                  onClick={() => handleSubmitFeedback('inaccurate')}
+                  className={`min-h-[46px] px-2 rounded-xl border font-label text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                    feedbackRating === 'inaccurate'
+                      ? 'bg-danger-container border-danger text-on-danger-container'
+                      : 'bg-light-surface-container-low border-light-outline-variant text-light-on-surface'
+                  }`}
+                >
+                  <ThumbsDown className="w-4 h-4" aria-hidden="true" />
+                  <span>ผลไม่ตรง</span>
+                </button>
+              </div>
+            </>
+          )}
         </section>
       </main>
 
@@ -274,7 +389,7 @@ export default function RiskAnalysisPage() {
           aria-labelledby="save-modal-title"
           className="fixed inset-0 z-50 bg-light-on-surface/50 backdrop-blur-xs flex items-center justify-center p-4"
         >
-          <div className="w-full max-w-[380px] bg-light-surface rounded-3xl p-6 flex flex-col gap-4 shadow-xl">
+          <div className="w-full max-w-[390px] bg-light-surface rounded-3xl p-6 flex flex-col gap-4 shadow-xl">
             <div className="flex items-center gap-2.5 text-light-primary">
               <FolderLock className="w-7 h-7" aria-hidden="true" />
               <h3 id="save-modal-title" className="font-headline text-xl font-bold">
@@ -283,11 +398,25 @@ export default function RiskAnalysisPage() {
             </div>
             <p className="font-body text-base text-light-on-surface-variant leading-relaxed">
               ระบบจะบันทึกข้อความต้นฉบับ วันเวลา และผลวิเคราะห์ AI
-              ไว้ในแฟ้มหลักฐานของคุณโดยไม่แก้ไขข้อมูลต้นฉบับ
+              ไว้ในแฟ้มหลักฐานบนบัญชีของคุณอย่างปลอดภัย
             </p>
+            {user?.role === 'elderly' && (
+              <label className="flex items-center gap-3 p-3 rounded-xl bg-light-surface-container-low cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={shareWithFamily}
+                  onChange={(e) => setShareWithFamily(e.target.checked)}
+                  className="w-5 h-5 rounded text-light-primary shrink-0"
+                />
+                <span className="font-body text-sm text-light-on-surface">
+                  อนุญาตให้ครอบครัวที่เชื่อมบัญชีเห็นรายการนี้ด้วย
+                </span>
+              </label>
+            )}
             <div className="grid grid-cols-2 gap-3 pt-1">
               <button
                 type="button"
+                disabled={saving}
                 onClick={() => setSaveModalOpen(false)}
                 className="min-h-[48px] rounded-2xl bg-light-surface border border-light-outline text-light-on-surface font-label text-base font-semibold cursor-pointer"
               >
@@ -295,10 +424,12 @@ export default function RiskAnalysisPage() {
               </button>
               <button
                 type="button"
+                disabled={saving}
                 onClick={handleConfirmSave}
-                className="min-h-[48px] rounded-2xl bg-light-primary text-light-on-primary font-label text-base font-semibold inline-flex items-center justify-center cursor-pointer"
+                className="min-h-[48px] rounded-2xl bg-light-primary text-light-on-primary font-label text-base font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                ยืนยันบันทึก
+                {saving && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                <span>ยืนยันบันทึก</span>
               </button>
             </div>
           </div>

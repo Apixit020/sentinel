@@ -18,7 +18,10 @@ import {
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { useSentinel } from '@/components/SentinelProvider';
-import { RiskLevel, ScanInputType } from '@/lib/sentinel-types';
+import { formatThaiDateTime } from '@/lib/date-th';
+import { RiskLevel, SCAN_SAMPLE_MESSAGES, ScanInputType } from '@/lib/sentinel-types';
+
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB
 
 const SCAN_TYPES: Array<{
   id: ScanInputType;
@@ -55,12 +58,10 @@ const SCAN_TYPES: Array<{
 export default function ScanAndCheckPage() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const { setCurrentAnalysis, setPresetAnalysis } = useSentinel();
+  const { setCurrentAnalysis, getIdToken } = useSentinel();
 
   const [scanType, setScanType] = useState<ScanInputType>('sms');
-  const [scanInput, setScanInput] = useState(
-    'บัญชีธนาคารของท่านถูกระงับชั่วคราว กรุณายืนยันตัวตนและกรอกรหัส OTP ภายใน 15 นาที ที่ https://ktb-verify-th.info/otp'
-  );
+  const [scanInput, setScanInput] = useState('');
   const [uploadedImageName, setUploadedImageName] = useState<string>('');
   const [imageBase64, setImageBase64] = useState<string>('');
   const [imageMimeType, setImageMimeType] = useState<string>('');
@@ -69,32 +70,24 @@ export default function ScanAndCheckPage() {
 
   const activeConfig = SCAN_TYPES.find((t) => t.id === scanType) || SCAN_TYPES[0];
 
-  const fillPreset = (level: RiskLevel) => {
+  const fillSample = (level: RiskLevel) => {
+    const sample = SCAN_SAMPLE_MESSAGES[level];
     setErrorMsg('');
     setUploadedImageName('');
     setImageBase64('');
     setImageMimeType('');
-    if (level === 'danger') {
-      setScanType('sms');
-      setScanInput(
-        'บัญชีธนาคารของท่านถูกระงับชั่วคราว กรุณายืนยันตัวตนและกรอกรหัส OTP ภายใน 15 นาที ที่ https://ktb-verify-th.info/otp'
-      );
-    } else if (level === 'caution') {
-      setScanType('phone');
-      setScanInput(
-        'โทรจากเบอร์ 02-098-4412 แจ้งว่ามีพัสดุตกค้าง ให้แอดไลน์เพื่อยืนยันค่าธรรมเนียม 35 บาท'
-      );
-    } else {
-      setScanType('sms');
-      setScanInput(
-        'โรงพยาบาลรามาธิบดี: แจ้งเตือนนัดตรวจสุขภาพคุณสมศรี ใจดี วันที่ 12 ธ.ค. 2569 เวลา 09:00 น. อาคาร 1 ชั้น 2'
-      );
-    }
+    setScanType(sample.scanType);
+    setScanInput(sample.text);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > MAX_IMAGE_BYTES) {
+      setErrorMsg('ขนาดภาพใหญ่เกิน 4 MB กรุณาเลือกรูปที่เล็กลงหรือแคปภาพเฉพาะส่วนข้อความ');
+      return;
+    }
+
     setErrorMsg('');
     setScanType('image');
     setUploadedImageName(file.name);
@@ -120,9 +113,17 @@ export default function ScanAndCheckPage() {
     setLoading(true);
 
     try {
+      const idToken = await getIdToken();
+      if (!idToken) {
+        throw new Error('กรุณาเข้าสู่ระบบก่อนใช้งานการวิเคราะห์ AI');
+      }
+
       const res = await fetch('/api/analyze', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
         body: JSON.stringify({
           content: trimmed,
           inputType: scanType,
@@ -136,9 +137,7 @@ export default function ScanAndCheckPage() {
         throw new Error(data.error || 'เกิดข้อผิดพลาดในการเชื่อมต่อ AI');
       }
 
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
+      const { dateLabel, timeLabel } = formatThaiDateTime();
 
       setCurrentAnalysis({
         level: data.level,
@@ -151,8 +150,8 @@ export default function ScanAndCheckPage() {
         extractedText: data.extractedText || undefined,
         analyzedText: data.extractedText || trimmed || `[ภาพหน้าจอ: ${uploadedImageName}]`,
         scanType,
-        analyzedAtDate: '07 ธ.ค. 2569',
-        analyzedAtTime: `${hh}:${mm} น.`,
+        analyzedAtDate: dateLabel,
+        analyzedAtTime: timeLabel,
       });
 
       router.push('/risk-analysis');
@@ -162,15 +161,6 @@ export default function ScanAndCheckPage() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleDemoImageSim = () => {
-    setPresetAnalysis(
-      'danger',
-      'บัญชีธนาคารของท่านถูกระงับชั่วคราว กรุณายืนยันตัวตนและกรอกรหัส OTP ภายใน 15 นาที ที่ https://ktb-verify-th.info/otp',
-      'image'
-    );
-    router.push('/risk-analysis');
   };
 
   return (
@@ -206,7 +196,7 @@ export default function ScanAndCheckPage() {
         >
           <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
           <p className="font-body text-base">
-            AI จะตรวจเฉพาะข้อมูลที่คุณเลือกวางหรืออัปโหลดในหน้านี้เท่านั้น
+            AI จะตรวจเฉพาะข้อมูลที่คุณเลือกวางหรืออัปโหลดในหน้านี้เท่านั้น (จำกัด 25 ครั้ง/วัน)
           </p>
         </div>
 
@@ -248,7 +238,7 @@ export default function ScanAndCheckPage() {
               rows={4}
               value={scanInput}
               onChange={(e) => setScanInput(e.target.value)}
-              placeholder="วางข้อความที่ได้รับที่นี่..."
+              placeholder="วางข้อความ ลิงก์ หรือเบอร์โทรที่ได้รับที่นี่..."
               className="w-full rounded-2xl bg-light-surface border border-light-outline p-3.5 font-body text-lg text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-secondary"
             />
           </label>
@@ -272,29 +262,29 @@ export default function ScanAndCheckPage() {
             </div>
           )}
 
-          {/* Sample Presets for Easy Demo */}
+          {/* Optional quick sample texts for first-time testers */}
           <div className="flex flex-col gap-2">
             <span className="font-label text-sm font-medium text-light-on-surface-variant">
-              ตัวอย่างทดสอบด่วน (เลือกได้):
+              ทดลองใส่ข้อความตัวอย่าง (เพื่อทดสอบระบบ AI):
             </span>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() => fillPreset('danger')}
+                onClick={() => fillSample('danger')}
                 className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-danger-container text-on-danger-container font-label text-xs font-semibold hover:opacity-90 cursor-pointer whitespace-nowrap"
               >
                 SMS หลอกขอ OTP
               </button>
               <button
                 type="button"
-                onClick={() => fillPreset('caution')}
+                onClick={() => fillSample('caution')}
                 className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-caution-container text-on-caution-container font-label text-xs font-semibold hover:opacity-90 cursor-pointer whitespace-nowrap"
               >
                 เบอร์แปลกอ้างพัสดุ
               </button>
               <button
                 type="button"
-                onClick={() => fillPreset('safe')}
+                onClick={() => fillSample('safe')}
                 className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-safe-container text-on-safe-container font-label text-xs font-semibold hover:opacity-90 cursor-pointer whitespace-nowrap"
               >
                 ข้อความแจ้งนัดหมอ
@@ -342,10 +332,10 @@ export default function ScanAndCheckPage() {
             </div>
             <div>
               <h2 className="font-title text-lg font-semibold text-light-on-surface">
-                เลือกรูปภาพหน้าจอ / QR
+                เลือกรูปภาพหน้าจอ / QR (สูงสุด 4 MB)
               </h2>
               <p className="font-body text-sm text-light-on-surface-variant">
-                ระบบ OCR จะอ่านข้อความในภาพให้
+                ระบบ OCR จะอ่านข้อความในภาพให้แล้ววิเคราะห์ความเสี่ยง
               </p>
             </div>
           </div>
@@ -360,16 +350,9 @@ export default function ScanAndCheckPage() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="min-h-[44px] px-3.5 rounded-xl bg-light-secondary-container text-light-on-secondary-container font-label text-sm font-medium cursor-pointer whitespace-nowrap"
+              className="min-h-[44px] px-4 rounded-xl bg-light-secondary-container text-light-on-secondary-container font-label text-sm font-semibold cursor-pointer whitespace-nowrap"
             >
-              อัปโหลดรูป
-            </button>
-            <button
-              type="button"
-              onClick={handleDemoImageSim}
-              className="min-h-[44px] px-3.5 rounded-xl bg-light-surface-container text-light-primary font-label text-sm font-medium cursor-pointer whitespace-nowrap"
-            >
-              จำลองรูป
+              อัปโหลดรูปภาพ
             </button>
           </div>
         </section>

@@ -3,23 +3,27 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { ShieldCheck, Volume2, ArrowRight, Lock } from 'lucide-react';
+import { ShieldCheck, Volume2, ArrowRight, Lock, Users } from 'lucide-react';
+import { useSentinel } from '@/components/SentinelProvider';
 
 export default function SplashPage() {
+  const { firebaseUser, user, authLoading } = useSentinel();
+  const isReadySignedIn = !authLoading && Boolean(firebaseUser && user);
+
   return (
     <div className="min-h-screen bg-light-primary text-light-on-primary flex flex-col">
       <div className="w-full max-w-[430px] lg:max-w-5xl mx-auto px-6 py-6 flex-1 flex flex-col justify-between">
-        {/* Top Row: Clean unboxed metadata */}
+        {/* Top Row */}
         <header className="pt-2 flex items-center justify-between">
           <span className="font-label text-sm text-light-on-primary-container">
-            เวอร์ชันต้นแบบสาธิต · สำหรับผู้สูงอายุและครอบครัว
+            เวอร์ชันทดลองใช้จริง (Beta) · สำหรับผู้สูงอายุและครอบครัว
           </span>
           <span className="font-mono text-sm text-light-inverse-primary tabular-nums">
-            v1.0
+            v1.0 Beta
           </span>
         </header>
 
-        {/* Main Hero: 1-column centered on mobile, balanced 2-column split on desktop */}
+        {/* Main Hero */}
         <main className="my-auto py-8 lg:grid lg:grid-cols-12 lg:gap-12 lg:items-center">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -39,8 +43,8 @@ export default function SplashPage() {
                 ผู้ช่วยดูแลความปลอดภัยออนไลน์สำหรับผู้สูงอายุ
               </p>
               <p className="font-body text-base lg:text-lg text-light-on-primary-container max-w-prose leading-relaxed">
-                ช่วยตรวจจับข้อความและลิงก์น่าสงสัย เก็บหลักฐานอย่างเป็นระบบ
-                และเชื่อมต่อครอบครัวพร้อมตำรวจไซเบอร์ได้ง่าย
+                ช่วยตรวจจับข้อความ ลิงก์ และภาพสลิปน่าสงสัยด้วย AI เก็บหลักฐานอย่างเป็นระบบ
+                และแจ้งเตือนครอบครัวที่ไว้ใจได้แบบเรียลไทม์
               </p>
             </div>
           </motion.div>
@@ -55,7 +59,13 @@ export default function SplashPage() {
               <div className="flex items-start gap-3">
                 <ShieldCheck className="w-6 h-6 text-light-inverse-primary shrink-0 mt-0.5" aria-hidden="true" />
                 <span className="font-body text-base text-light-on-primary leading-relaxed">
-                  ไม่อ่านแชตหรือสายโทรโดยอัตโนมัติ ตรวจเฉพาะสิ่งที่คุณเลือกส่ง
+                  ไม่อ่านแชตหรือสายโทรโดยอัตโนมัติ ตรวจเฉพาะสิ่งที่คุณเลือกส่งเท่านั้น
+                </span>
+              </div>
+              <div className="flex items-start gap-3">
+                <Users className="w-6 h-6 text-light-inverse-primary shrink-0 mt-0.5" aria-hidden="true" />
+                <span className="font-body text-base text-light-on-primary leading-relaxed">
+                  เชื่อมต่อบัญชีผู้สูงอายุและครอบครัวด้วยรหัสเชิญ 6 หลัก พร้อมสิทธิ์ควบคุมความเป็นส่วนตัว
                 </span>
               </div>
               <div className="flex items-start gap-3">
@@ -68,17 +78,13 @@ export default function SplashPage() {
 
             <div className="flex flex-col gap-3">
               <Link
-                href="/auth"
+                href={isReadySignedIn ? '/home' : '/auth'}
                 className="min-h-[56px] w-full px-6 py-3.5 rounded-2xl bg-light-secondary text-light-on-secondary font-label text-base font-semibold inline-flex items-center justify-center gap-2 shadow-md hover:bg-light-tertiary transition-colors whitespace-nowrap"
               >
-                <span>เริ่มต้นใช้งาน</span>
+                <span>
+                  {isReadySignedIn ? 'เข้าสู่หน้าหลักของคุณ' : 'เข้าสู่ระบบ / เริ่มต้นใช้งาน'}
+                </span>
                 <ArrowRight className="w-5 h-5" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/home"
-                className="min-h-[48px] w-full px-5 py-2.5 rounded-2xl bg-light-primary-container text-light-on-primary font-label text-sm font-medium inline-flex items-center justify-center hover:opacity-90 transition-opacity whitespace-nowrap"
-              >
-                เข้าสู่หน้าหลักทันที (โหมดสาธิต)
               </Link>
             </div>
           </motion.div>

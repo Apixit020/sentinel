@@ -12,12 +12,15 @@ import {
   CheckCircle2,
   BadgeCheck,
   ArrowRight,
+  ScanText,
+  Users,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { useSentinel } from '@/components/SentinelProvider';
 
 export default function EvidenceVaultPage() {
-  const { evidenceList } = useSentinel();
+  const { evidenceList, user } = useSentinel();
+  const isFamily = user?.role === 'family';
 
   return (
     <AppShell>
@@ -26,7 +29,7 @@ export default function EvidenceVaultPage() {
         <div className="flex items-center gap-2.5">
           <FolderLock className="w-7 h-7 text-light-inverse-primary" aria-hidden="true" />
           <h1 className="font-headline text-xl font-bold text-light-on-primary">
-            แฟ้มหลักฐานดิจิทัล
+            {isFamily ? 'หลักฐานที่ผู้สูงอายุแชร์ให้' : 'แฟ้มหลักฐานดิจิทัล'}
           </h1>
         </div>
         <Link
@@ -43,7 +46,9 @@ export default function EvidenceVaultPage() {
         <div className="rounded-2xl bg-light-secondary-container text-light-on-secondary-container p-4 flex items-start gap-3 border border-light-outline-variant">
           <Lock className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
           <p className="font-body text-base">
-            ไฟล์ต้นฉบับถูกแยกเก็บและไม่ถูกแก้ไข เรียงตามลำดับวันเวลาเพื่อใช้อ้างอิง
+            {isFamily
+              ? 'แสดงเฉพาะหลักฐานที่ผู้สูงอายุเปิดสิทธิ์แชร์ให้ครอบครัวเห็นเท่านั้น'
+              : 'ข้อความต้นฉบับและผลวิเคราะห์ถูกบันทึกแยกไว้แบบอ่านอย่างเดียว เพื่อใช้อ้างอิงแจ้งความ'}
           </p>
         </div>
 
@@ -60,72 +65,106 @@ export default function EvidenceVaultPage() {
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <h2 className="font-headline text-xl font-semibold text-light-primary">
-              รายการหลักฐาน (เรียงตามเวลา)
+              รายการหลักฐาน (เรียงตามเวลาล่าสุด)
             </h2>
             <span className="font-label text-sm font-medium text-light-on-surface-variant tabular-nums">
               {evidenceList.length} รายการ
             </span>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
-            {evidenceList.map((item) => {
-              const isDanger = item.level === 'danger';
-              const isCaution = item.level === 'caution';
-              return (
+          {evidenceList.length === 0 ? (
+            <div className="bg-light-surface rounded-3xl p-8 border border-light-outline-variant text-center flex flex-col items-center gap-4">
+              <FolderLock className="w-10 h-10 text-light-outline" aria-hidden="true" />
+              <div className="flex flex-col gap-1">
+                <p className="font-title text-lg font-semibold text-light-primary">
+                  ยังไม่มีรายการหลักฐานที่บันทึกไว้
+                </p>
+                <p className="font-body text-base text-light-on-surface-variant">
+                  {isFamily
+                    ? 'เมื่อผู้สูงอายุสแกนข้อความและกดแชร์ให้ครอบครัว รายการจะแสดงที่นี่ทันที'
+                    : 'เมื่อคุณตรวจสอบข้อความหรือภาพที่น่าสงสัยแล้ว สามารถกด "บันทึกเข้าแฟ้มหลักฐาน" เพื่อเก็บไว้เป็นหลักฐานได้ที่นี่'}
+                </p>
+              </div>
+              {!isFamily && (
                 <Link
-                  key={item.id}
-                  href={`/evidence/${encodeURIComponent(item.id)}`}
-                  className="bg-light-surface rounded-2xl p-4 border border-light-outline-variant shadow-sm flex flex-col justify-between gap-2.5 hover:bg-light-surface-container-low transition-colors"
+                  href="/scan"
+                  className="min-h-[48px] px-5 rounded-2xl bg-light-secondary text-light-on-secondary font-label text-sm font-semibold inline-flex items-center gap-2"
                 >
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-label text-xs font-semibold whitespace-nowrap ${
-                          isDanger
-                            ? 'bg-danger-container text-on-danger-container'
-                            : isCaution
-                              ? 'bg-caution-container text-on-caution-container'
-                              : 'bg-safe-container text-on-safe-container'
-                        }`}
-                      >
-                        {isDanger ? (
-                          <ShieldAlert className="w-4 h-4" aria-hidden="true" />
-                        ) : isCaution ? (
-                          <AlertTriangle className="w-4 h-4" aria-hidden="true" />
-                        ) : (
-                          <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                        )}
-                        <span>
-                          {isDanger ? 'เสี่ยงสูง' : isCaution ? 'ควรตรวจสอบ' : 'ปกติ'}
+                  <ScanText className="w-4 h-4" aria-hidden="true" />
+                  <span>ไปหน้าตรวจสอบข้อความ</span>
+                </Link>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+              {evidenceList.map((item) => {
+                const isDanger = item.level === 'danger';
+                const isCaution = item.level === 'caution';
+                return (
+                  <Link
+                    key={item.id}
+                    href={`/evidence/${encodeURIComponent(item.id)}`}
+                    className="bg-light-surface rounded-2xl p-4 border border-light-outline-variant shadow-sm flex flex-col justify-between gap-2.5 hover:bg-light-surface-container-low transition-colors"
+                  >
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-label text-xs font-semibold whitespace-nowrap ${
+                            isDanger
+                              ? 'bg-danger-container text-on-danger-container'
+                              : isCaution
+                                ? 'bg-caution-container text-on-caution-container'
+                                : 'bg-safe-container text-on-safe-container'
+                          }`}
+                        >
+                          {isDanger ? (
+                            <ShieldAlert className="w-4 h-4" aria-hidden="true" />
+                          ) : isCaution ? (
+                            <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+                          ) : (
+                            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                          )}
+                          <span>
+                            {isDanger ? 'เสี่ยงสูง' : isCaution ? 'ควรตรวจสอบ' : 'ปกติ'}
+                          </span>
                         </span>
-                      </span>
-                      <span className="font-mono text-xs text-light-outline tabular-nums">
-                        {item.dateLabel} · {item.timeLabel}
-                      </span>
+                        <span className="font-mono text-xs text-light-outline tabular-nums">
+                          {item.dateLabel} · {item.timeLabel}
+                        </span>
+                      </div>
+
+                      <h3 className="font-title text-lg font-semibold text-light-on-surface">
+                        {item.title}
+                      </h3>
+                      <p className="font-body text-sm text-light-on-surface-variant">
+                        {item.summaryLine} · รหัส <span className="font-mono">{item.shortCode}</span>
+                      </p>
                     </div>
 
-                    <h3 className="font-title text-lg font-semibold text-light-on-surface">
-                      {item.title}
-                    </h3>
-                    <p className="font-body text-sm text-light-on-surface-variant">
-                      {item.summaryLine} · รหัส <span className="font-mono">{item.id}</span>
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2.5 border-t border-light-outline-variant/60">
-                    <span className="inline-flex items-center gap-1 font-label text-xs font-medium text-safe">
-                      <BadgeCheck className="w-4 h-4" aria-hidden="true" />
-                      <span>บันทึกไฟล์ต้นฉบับแล้ว</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-label text-sm font-semibold text-light-secondary whitespace-nowrap">
-                      <span>ดูรายละเอียด</span>
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+                    <div className="flex items-center justify-between pt-2.5 border-t border-light-outline-variant/60 gap-2">
+                      <span className="inline-flex items-center gap-1 font-label text-xs font-medium text-safe">
+                        {item.sharedWithFamily ? (
+                          <>
+                            <Users className="w-4 h-4" aria-hidden="true" />
+                            <span>แชร์ให้ครอบครัวแล้ว</span>
+                          </>
+                        ) : (
+                          <>
+                            <BadgeCheck className="w-4 h-4" aria-hidden="true" />
+                            <span>เก็บเป็นส่วนตัว</span>
+                          </>
+                        )}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-label text-sm font-semibold text-light-secondary whitespace-nowrap">
+                        <span>ดูรายละเอียด</span>
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </section>
       </main>
     </AppShell>

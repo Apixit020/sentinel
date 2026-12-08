@@ -14,12 +14,14 @@ import {
 import { AppShell } from '@/components/AppShell';
 import { ClipDeviceImage } from '@/components/SentinelMedia';
 import { useSentinel } from '@/components/SentinelProvider';
+import { DEFAULT_USER_SETTINGS } from '@/lib/sentinel-types';
 import { playAlertBeep, speakThai, stopThaiSpeech } from '@/lib/speech';
 
 type ClipSimState = 'safe' | 'danger' | 'paused';
 
 export default function DeviceConnectPage() {
-  const { settings } = useSentinel();
+  const { user } = useSentinel();
+  const settings = user?.settings || DEFAULT_USER_SETTINGS;
   const [simState, setSimState] = useState<ClipSimState>('safe');
   const [simLog, setSimLog] = useState(
     'รอการทดสอบ: แตะปุ่มด้านบนเพื่อดูการตอบสนองของ SENTINEL CLIP'

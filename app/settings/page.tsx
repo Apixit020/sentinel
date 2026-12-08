@@ -1,20 +1,41 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   ShieldCheck,
   Volume2,
   LogOut,
+  Bluetooth,
+  ChevronRight,
+  Save,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { AvatarImage } from '@/components/SentinelMedia';
 import { useSentinel } from '@/components/SentinelProvider';
-import { ROLE_LABELS } from '@/lib/sentinel-types';
+import { DEFAULT_USER_SETTINGS, ROLE_LABELS } from '@/lib/sentinel-types';
 
 export default function SettingsPage() {
-  const { user, settings, updateSettings } = useSentinel();
+  const router = useRouter();
+  const { user, updateSettings, setUserProfile, signOutUser } = useSentinel();
+  const settings = user?.settings || DEFAULT_USER_SETTINGS;
+
+  const [phoneDraft, setPhoneDraft] = useState(user?.phone || '');
+  const [phoneSaved, setPhoneSaved] = useState(false);
+
+  const handleSavePhone = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await setUserProfile({ phone: phoneDraft.trim() });
+    setPhoneSaved(true);
+    setTimeout(() => setPhoneSaved(false), 2000);
+  };
+
+  const handleSignOut = async () => {
+    await signOutUser();
+    router.replace('/auth');
+  };
 
   return (
     <AppShell showBottomNav={false}>
@@ -36,22 +57,48 @@ export default function SettingsPage() {
 
       <main className="px-4 lg:px-0 pt-5 flex flex-col gap-5">
         {/* User Profile Card */}
-        <section className="bg-light-surface rounded-2xl p-5 border border-light-outline-variant shadow-sm flex items-center gap-4">
-          <AvatarImage
-            variant="elderly"
-            alt={user.name}
-            className="w-14 h-14 rounded-full border border-light-outline-variant"
-          />
-          <div className="flex-1 min-w-0">
-            <h2 className="font-title text-xl font-semibold text-light-primary truncate">
-              {user.name}
-            </h2>
-            <p className="font-body text-base text-light-on-surface-variant">
-              บทบาท: {ROLE_LABELS[user.role]} ·{' '}
-              <span className="font-mono text-sm tabular-nums">{user.phone}</span>
-            </p>
-          </div>
-        </section>
+        {user && (
+          <section className="bg-light-surface rounded-2xl p-5 border border-light-outline-variant shadow-sm flex flex-col gap-4">
+            <div className="flex items-center gap-4">
+              <AvatarImage
+                variant={user.role === 'family' ? 'daughter' : 'elderly'}
+                alt={user.name}
+                className="w-14 h-14 rounded-full border border-light-outline-variant"
+              />
+              <div className="flex-1 min-w-0">
+                <h2 className="font-title text-xl font-semibold text-light-primary truncate">
+                  {user.name}
+                </h2>
+                <p className="font-body text-base text-light-on-surface-variant">
+                  บทบาท: {ROLE_LABELS[user.role]}
+                  {user.email ? ` · ${user.email}` : ''}
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleSavePhone} className="flex flex-wrap sm:flex-nowrap items-end gap-2 pt-2 border-t border-light-outline-variant/60">
+              <label className="flex-1 min-w-[200px] flex flex-col gap-1">
+                <span className="font-label text-sm font-medium text-light-on-surface-variant">
+                  เบอร์โทรศัพท์ติดต่อ
+                </span>
+                <input
+                  type="tel"
+                  value={phoneDraft}
+                  onChange={(e) => setPhoneDraft(e.target.value)}
+                  placeholder="08X-XXX-XXXX"
+                  className="min-h-[44px] px-3.5 rounded-xl border border-light-outline font-mono text-base tabular-nums"
+                />
+              </label>
+              <button
+                type="submit"
+                className="min-h-[44px] px-4 rounded-xl bg-light-secondary text-light-on-secondary font-label text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <Save className="w-4 h-4" aria-hidden="true" />
+                <span>{phoneSaved ? 'บันทึกแล้ว' : 'บันทึกเบอร์'}</span>
+              </button>
+            </form>
+          </section>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Privacy & Consent Controls */}
@@ -165,14 +212,36 @@ export default function SettingsPage() {
           </section>
         </div>
 
-        {/* Sign Out */}
+        {/* Upcoming Hardware Link (Moved out of main nav) */}
         <Link
-          href="/auth"
-          className="min-h-[52px] w-full rounded-2xl bg-light-surface border border-light-outline text-danger font-label text-base font-semibold inline-flex items-center justify-center gap-2 hover:bg-danger-container/30 transition-colors whitespace-nowrap"
+          href="/device-connect"
+          className="bg-light-surface rounded-2xl p-4 border border-light-outline-variant shadow-sm flex items-center justify-between gap-3 hover:bg-light-surface-container-low transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-light-surface-container text-light-primary flex items-center justify-center shrink-0">
+              <Bluetooth className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="font-title text-base font-semibold text-light-primary">
+                อุปกรณ์เสริม SENTINEL CLIP (เร็วๆ นี้)
+              </p>
+              <p className="font-body text-sm text-light-on-surface-variant">
+                ดูตัวอย่างการทำงานและการแจ้งเตือนแบบสั่น/ไฟ LED
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-5 h-5 text-light-outline shrink-0" aria-hidden="true" />
+        </Link>
+
+        {/* Sign Out */}
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="min-h-[52px] w-full rounded-2xl bg-light-surface border border-light-outline text-danger font-label text-base font-semibold inline-flex items-center justify-center gap-2 hover:bg-danger-container/30 transition-colors whitespace-nowrap cursor-pointer"
         >
           <LogOut className="w-5 h-5" aria-hidden="true" />
           <span>ออกจากระบบ</span>
-        </Link>
+        </button>
       </main>
     </AppShell>
   );

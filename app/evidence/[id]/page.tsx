@@ -1,6 +1,6 @@
 'use client';
 
-import React, { use } from 'react';
+import React, { use, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -11,9 +11,11 @@ import {
   Volume2,
   Shield,
   Share2,
+  Users,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { useSentinel } from '@/components/SentinelProvider';
+import { DEFAULT_USER_SETTINGS } from '@/lib/sentinel-types';
 import { speakThai } from '@/lib/speech';
 
 export default function EvidenceDetailPage({
@@ -23,16 +25,33 @@ export default function EvidenceDetailPage({
 }) {
   const { id } = use(params);
   const decodedId = decodeURIComponent(id);
-  const { evidenceList, getEvidenceById, settings } = useSentinel();
+  const { getEvidenceById, toggleEvidenceShare, user } = useSentinel();
+  const settings = user?.settings || DEFAULT_USER_SETTINGS;
 
-  const item = getEvidenceById(decodedId) || evidenceList[0];
+  const item = getEvidenceById(decodedId);
+  const [updatingShare, setUpdatingShare] = useState(false);
 
   if (!item) {
     return (
       <AppShell showBottomNav={false}>
-        <div className="p-6 text-center">
-          <p className="font-body text-lg">ไม่พบข้อมูลหลักฐานที่เลือก</p>
-          <Link href="/evidence" className="text-light-secondary underline mt-2 inline-block">
+        <header className="bg-light-primary text-light-on-primary px-4 lg:px-6 py-4 lg:rounded-2xl flex items-center gap-3">
+          <Link
+            href="/evidence"
+            aria-label="กลับแฟ้มหลักฐาน"
+            className="w-11 h-11 rounded-full bg-light-primary-container text-light-on-primary inline-flex items-center justify-center"
+          >
+            <ArrowLeft className="w-6 h-6" aria-hidden="true" />
+          </Link>
+          <h1 className="font-headline text-xl font-bold">รายละเอียดหลักฐาน</h1>
+        </header>
+        <div className="p-8 text-center flex flex-col items-center gap-3">
+          <p className="font-body text-lg text-light-on-surface-variant">
+            ไม่พบข้อมูลหลักฐานรหัสนี้ หรือยังไม่ได้รับสิทธิ์เข้าถึง
+          </p>
+          <Link
+            href="/evidence"
+            className="min-h-[44px] px-5 rounded-xl bg-light-primary text-light-on-primary font-label text-sm font-semibold inline-flex items-center"
+          >
             กลับไปยังแฟ้มหลักฐาน
           </Link>
         </div>
@@ -40,6 +59,7 @@ export default function EvidenceDetailPage({
     );
   }
 
+  const isOwner = user?.uid === item.ownerUid;
   const isDanger = item.level === 'danger';
   const isCaution = item.level === 'caution';
 
@@ -53,6 +73,15 @@ export default function EvidenceDetailPage({
       `หลักฐานรหัส ${item.shortCode} บันทึกเมื่อวันที่ ${item.dateLabel} เวลา ${item.timeLabel} เป็นรายการ ${item.title} สถานะ ${levelDesc} ค่ะ`,
       settings.speechSpeed
     );
+  };
+
+  const handleToggleShare = async () => {
+    setUpdatingShare(true);
+    try {
+      await toggleEvidenceShare(item.id, !item.sharedWithFamily);
+    } finally {
+      setUpdatingShare(false);
+    }
   };
 
   return (
@@ -107,7 +136,7 @@ export default function EvidenceDetailPage({
 
             <span className="font-label text-xs font-medium text-safe inline-flex items-center gap-1">
               <BadgeCheck className="w-4 h-4" aria-hidden="true" />
-              <span>ต้นฉบับไม่ถูกแก้ไข</span>
+              <span>ต้นฉบับอ่านอย่างเดียว</span>
             </span>
           </div>
 
@@ -130,11 +159,10 @@ export default function EvidenceDetailPage({
 
         {/* Desktop 2-column split: Original File vs AI Summary */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {/* Original File (Read-only) */}
           <section className="bg-light-surface rounded-2xl p-5 border border-light-outline-variant shadow-sm flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-title text-lg font-semibold text-light-primary">
-                ไฟล์ต้นฉบับที่บันทึกไว้
+                ข้อความต้นฉบับที่บันทึกไว้
               </h3>
               <span className="px-2.5 py-0.5 rounded-lg bg-light-surface-container font-label text-xs font-medium text-light-on-surface-variant whitespace-nowrap">
                 อ่านอย่างเดียว
@@ -161,7 +189,6 @@ export default function EvidenceDetailPage({
             </div>
           </section>
 
-          {/* AI Analysis Summary */}
           <section className="bg-light-surface rounded-2xl p-5 border border-light-outline-variant shadow-sm flex flex-col gap-3">
             <h3 className="font-title text-lg font-semibold text-light-primary">
               สรุปผลวิเคราะห์จาก AI
@@ -179,6 +206,37 @@ export default function EvidenceDetailPage({
           </section>
         </div>
 
+        {/* Owner Privacy Share Control */}
+        {isOwner && (
+          <section className="bg-light-surface rounded-2xl p-4 border border-light-outline-variant flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <Users className="w-5 h-5 text-light-secondary shrink-0" aria-hidden="true" />
+              <div>
+                <p className="font-title text-base font-semibold text-light-primary">
+                  อนุญาตให้ครอบครัวดูหลักฐานนี้
+                </p>
+                <p className="font-body text-sm text-light-on-surface-variant">
+                  {item.sharedWithFamily
+                    ? 'ครอบครัวที่เชื่อมบัญชีแล้วสามารถดูรายการนี้ได้'
+                    : 'ตอนนี้เก็บไว้ดูคนเดียว (ส่วนตัว)'}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={updatingShare}
+              onClick={handleToggleShare}
+              className={`min-h-[42px] px-4 rounded-xl font-label text-sm font-semibold cursor-pointer whitespace-nowrap ${
+                item.sharedWithFamily
+                  ? 'bg-safe-container text-on-safe-container'
+                  : 'bg-light-surface-container text-light-on-surface'
+              }`}
+            >
+              {item.sharedWithFamily ? 'เปิดแชร์อยู่' : 'ปิดการแชร์'}
+            </button>
+          </section>
+        )}
+
         {/* Actions */}
         <section className="flex flex-col gap-3">
           <Link
@@ -188,13 +246,15 @@ export default function EvidenceDetailPage({
             <Shield className="w-5 h-5" aria-hidden="true" />
             <span>นำไปเตรียมแจ้งตำรวจไซเบอร์</span>
           </Link>
-          <Link
-            href="/family"
-            className="min-h-[52px] w-full px-5 py-3 rounded-2xl bg-light-surface border border-light-outline text-light-primary font-label text-base font-semibold inline-flex items-center justify-center gap-2 hover:bg-light-surface-container-low whitespace-nowrap"
-          >
-            <Share2 className="w-5 h-5" aria-hidden="true" />
-            <span>ส่งสรุปให้ครอบครัว (เมื่อคุณยินยอม)</span>
-          </Link>
+          {isOwner && (
+            <Link
+              href="/family"
+              className="min-h-[52px] w-full px-5 py-3 rounded-2xl bg-light-surface border border-light-outline text-light-primary font-label text-base font-semibold inline-flex items-center justify-center gap-2 hover:bg-light-surface-container-low whitespace-nowrap"
+            >
+              <Share2 className="w-5 h-5" aria-hidden="true" />
+              <span>ส่งสรุปให้ครอบครัว</span>
+            </Link>
+          )}
         </section>
       </main>
     </AppShell>
