@@ -1,6 +1,5 @@
-import { GoogleGenAI, Type } from '@google/genai';
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminApp, getAdminAuth, hasServiceAccountKey } from '@/lib/firebase/admin';
+import { verifyFirebaseIdToken } from '@/lib/firebase/verify-token';
 import { formatThaiDateTime } from '@/lib/date-th';
 
 export const runtime = 'nodejs';
@@ -22,42 +21,8 @@ const SYSTEM_INSTRUCTION = `คุณคือ SENTINEL ผู้ช่วยว
 
 ต้องระบุข้อมูลให้ครบตาม schema และห้ามใส่ข้อความนอกเหนือจาก JSON`;
 
-async function checkAndIncrementQuota(uid: string): Promise<{ allowed: boolean; remaining: number }> {
+function checkAndIncrementQuota(uid: string): { allowed: boolean; remaining: number } {
   const { isoDateKey } = formatThaiDateTime();
-  const docId = `${uid}_${isoDateKey}`;
-
-  if (hasServiceAccountKey()) {
-    try {
-      const { FieldValue, getFirestore } = await import('firebase-admin/firestore');
-      const db = getFirestore(getAdminApp());
-      const quotaRef = db.collection('usage_quota').doc(docId);
-
-      const result = await db.runTransaction(async (tx) => {
-        const snap = await tx.get(quotaRef);
-        const currentCount = snap.exists ? Number(snap.data()?.count || 0) : 0;
-        if (currentCount >= DAILY_QUOTA_LIMIT) {
-          return { allowed: false, remaining: 0 };
-        }
-        const nextCount = currentCount + 1;
-        tx.set(
-          quotaRef,
-          {
-            uid,
-            dateKey: isoDateKey,
-            count: nextCount,
-            updatedAt: FieldValue.serverTimestamp(),
-          },
-          { merge: true }
-        );
-        return { allowed: true, remaining: DAILY_QUOTA_LIMIT - nextCount };
-      });
-
-      return result;
-    } catch (err) {
-      console.warn('Firestore quota check fallback to memory:', err instanceof Error ? err.message : err);
-    }
-  }
-
   const existing = memoryQuotaFallback.get(uid);
   if (!existing || existing.dateKey !== isoDateKey) {
     memoryQuotaFallback.set(uid, { dateKey: isoDateKey, count: 1 });
@@ -85,7 +50,7 @@ export async function POST(req: NextRequest) {
 
     let uid: string;
     try {
-      const decoded = await getAdminAuth().verifyIdToken(token);
+      const decoded = await verifyFirebaseIdToken(token);
       uid = decoded.uid;
     } catch (authErr) {
       console.error('Firebase token verification failed:', authErr);
@@ -95,16 +60,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!process.env.GEMINI_API_KEY) {
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+    if (!apiKey) {
       return NextResponse.json(
         { error: 'ยังไม่ได้ตั้งค่า GEMINI_API_KEY บนเซิร์ฟเวอร์' },
         { status: 500 }
       );
     }
-
-    const ai = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY,
-    });
 
     const body = await req.json();
     const content: string = typeof body.content === 'string' ? body.content.trim() : '';
@@ -133,7 +95,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const quota = await checkAndIncrementQuota(uid);
+    const quota = checkAndIncrementQuota(uid);
     if (!quota.allowed) {
       return NextResponse.json(
         {
@@ -160,55 +122,72 @@ export async function POST(req: NextRequest) {
 
     parts.push({ text: promptText });
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: { parts },
-      config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            level: {
-              type: Type.STRING,
-              description: 'Risk level: exactly one of "danger", "caution", or "safe"',
-            },
-            title: {
-              type: Type.STRING,
-              description: 'Short Thai title (under 50 chars) summarizing the item',
-            },
-            headline: {
-              type: Type.STRING,
-              description: 'Clear Thai headline recommendation for an elderly user',
-            },
-            note: {
-              type: Type.STRING,
-              description: 'Reassuring Thai explanation and suggested next action',
-            },
-            reasons: {
-              type: Type.ARRAY,
-              items: { type: Type.STRING },
-              description: '3 concise, evidence-based Thai reasons',
-            },
-            senderOrSource: {
-              type: Type.STRING,
-              description: 'Extracted sender name, phone number, or source',
-            },
-            detectedLink: {
-              type: Type.STRING,
-              description: 'Extracted URL if present, otherwise empty string',
-            },
-            extractedText: {
-              type: Type.STRING,
-              description: 'Text extracted from image if an image was provided, otherwise empty string',
+    const geminiRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: SYSTEM_INSTRUCTION }],
+          },
+          contents: [{ role: 'user', parts }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                level: {
+                  type: 'STRING',
+                  description: 'Risk level: exactly one of "danger", "caution", or "safe"',
+                },
+                title: {
+                  type: 'STRING',
+                  description: 'Short Thai title (under 50 chars) summarizing the item',
+                },
+                headline: {
+                  type: 'STRING',
+                  description: 'Clear Thai headline recommendation for an elderly user',
+                },
+                note: {
+                  type: 'STRING',
+                  description: 'Reassuring Thai explanation and suggested next action',
+                },
+                reasons: {
+                  type: 'ARRAY',
+                  items: { type: 'STRING' },
+                  description: '3 concise, evidence-based Thai reasons',
+                },
+                senderOrSource: {
+                  type: 'STRING',
+                  description: 'Extracted sender name, phone number, or source',
+                },
+                detectedLink: {
+                  type: 'STRING',
+                  description: 'Extracted URL if present, otherwise empty string',
+                },
+                extractedText: {
+                  type: 'STRING',
+                  description: 'Text extracted from image if an image was provided, otherwise empty string',
+                },
+              },
+              required: ['level', 'title', 'headline', 'note', 'reasons', 'senderOrSource'],
             },
           },
-          required: ['level', 'title', 'headline', 'note', 'reasons', 'senderOrSource'],
-        },
-      },
-    });
+        }),
+      }
+    );
 
-    const rawText = response.text?.trim();
+    const geminiJson = (await geminiRes.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      error?: { message?: string };
+    };
+
+    if (!geminiRes.ok) {
+      throw new Error(geminiJson.error?.message || `Gemini API HTTP ${geminiRes.status}`);
+    }
+
+    const rawText = geminiJson.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
     if (!rawText) {
       return NextResponse.json(
         { error: 'ไม่ได้รับผลวิเคราะห์จาก AI กรุณาลองใหม่อีกครั้ง' },
