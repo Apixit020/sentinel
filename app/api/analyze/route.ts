@@ -1,8 +1,10 @@
 import { GoogleGenAI, Type } from '@google/genai';
 import { NextRequest, NextResponse } from 'next/server';
-import { FieldValue } from 'firebase-admin/firestore';
-import { getAdminAuth, getAdminDb } from '@/lib/firebase/admin';
+import { getAdminApp, getAdminAuth, hasServiceAccountKey } from '@/lib/firebase/admin';
 import { formatThaiDateTime } from '@/lib/date-th';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 const DAILY_QUOTA_LIMIT = 25;
 const MAX_IMAGE_BASE64_LENGTH = 5_600_000; // ~4 MB decoded
@@ -24,46 +26,49 @@ async function checkAndIncrementQuota(uid: string): Promise<{ allowed: boolean; 
   const { isoDateKey } = formatThaiDateTime();
   const docId = `${uid}_${isoDateKey}`;
 
-  try {
-    const db = getAdminDb();
-    const quotaRef = db.collection('usage_quota').doc(docId);
+  if (hasServiceAccountKey()) {
+    try {
+      const { FieldValue, getFirestore } = await import('firebase-admin/firestore');
+      const db = getFirestore(getAdminApp());
+      const quotaRef = db.collection('usage_quota').doc(docId);
 
-    const result = await db.runTransaction(async (tx) => {
-      const snap = await tx.get(quotaRef);
-      const currentCount = snap.exists ? Number(snap.data()?.count || 0) : 0;
-      if (currentCount >= DAILY_QUOTA_LIMIT) {
-        return { allowed: false, remaining: 0 };
-      }
-      const nextCount = currentCount + 1;
-      tx.set(
-        quotaRef,
-        {
-          uid,
-          dateKey: isoDateKey,
-          count: nextCount,
-          updatedAt: FieldValue.serverTimestamp(),
-        },
-        { merge: true }
-      );
-      return { allowed: true, remaining: DAILY_QUOTA_LIMIT - nextCount };
-    });
+      const result = await db.runTransaction(async (tx) => {
+        const snap = await tx.get(quotaRef);
+        const currentCount = snap.exists ? Number(snap.data()?.count || 0) : 0;
+        if (currentCount >= DAILY_QUOTA_LIMIT) {
+          return { allowed: false, remaining: 0 };
+        }
+        const nextCount = currentCount + 1;
+        tx.set(
+          quotaRef,
+          {
+            uid,
+            dateKey: isoDateKey,
+            count: nextCount,
+            updatedAt: FieldValue.serverTimestamp(),
+          },
+          { merge: true }
+        );
+        return { allowed: true, remaining: DAILY_QUOTA_LIMIT - nextCount };
+      });
 
-    return result;
-  } catch (err) {
-    // Graceful fallback in local dev if Application Default Credentials are not configured
-    console.warn('Firestore quota check fallback to memory:', err instanceof Error ? err.message : err);
-    const existing = memoryQuotaFallback.get(uid);
-    if (!existing || existing.dateKey !== isoDateKey) {
-      memoryQuotaFallback.set(uid, { dateKey: isoDateKey, count: 1 });
-      return { allowed: true, remaining: DAILY_QUOTA_LIMIT - 1 };
+      return result;
+    } catch (err) {
+      console.warn('Firestore quota check fallback to memory:', err instanceof Error ? err.message : err);
     }
-    if (existing.count >= DAILY_QUOTA_LIMIT) {
-      return { allowed: false, remaining: 0 };
-    }
-    existing.count += 1;
-    memoryQuotaFallback.set(uid, existing);
-    return { allowed: true, remaining: DAILY_QUOTA_LIMIT - existing.count };
   }
+
+  const existing = memoryQuotaFallback.get(uid);
+  if (!existing || existing.dateKey !== isoDateKey) {
+    memoryQuotaFallback.set(uid, { dateKey: isoDateKey, count: 1 });
+    return { allowed: true, remaining: DAILY_QUOTA_LIMIT - 1 };
+  }
+  if (existing.count >= DAILY_QUOTA_LIMIT) {
+    return { allowed: false, remaining: 0 };
+  }
+  existing.count += 1;
+  memoryQuotaFallback.set(uid, existing);
+  return { allowed: true, remaining: DAILY_QUOTA_LIMIT - existing.count };
 }
 
 export async function POST(req: NextRequest) {

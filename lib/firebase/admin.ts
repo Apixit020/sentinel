@@ -1,6 +1,5 @@
 import { cert, getApp, getApps, initializeApp, type App, type ServiceAccount } from 'firebase-admin/app';
 import { getAuth, type Auth } from 'firebase-admin/auth';
-import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 
 const PROJECT_ID =
   process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ||
@@ -19,7 +18,11 @@ function parseServiceAccount(): ServiceAccount | null {
   }
 }
 
-function getAdminApp(): App {
+export function hasServiceAccountKey(): boolean {
+  return parseServiceAccount() !== null;
+}
+
+export function getAdminApp(): App {
   if (getApps().length > 0) {
     return getApp();
   }
@@ -37,8 +40,4 @@ function getAdminApp(): App {
 
 export function getAdminAuth(): Auth {
   return getAuth(getAdminApp());
-}
-
-export function getAdminDb(): Firestore {
-  return getFirestore(getAdminApp());
 }
