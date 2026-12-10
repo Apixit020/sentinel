@@ -5,12 +5,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Settings,
-  ShieldCheck,
   ScanText,
   ChevronRight,
   Volume2,
   Mic,
-  Lock,
   FolderLock,
   Shield,
   Users,
@@ -426,159 +424,132 @@ export default function HomeDashboardPage() {
     );
   }
 
-  // Elderly Role Dashboard
+  // Elderly Role Dashboard (Simplified & Large Text for Older Adults)
   return (
     <AppShell>
-      {/* Mobile / Top App Header */}
-      <header className="bg-light-primary text-light-on-primary px-4 lg:px-6 pt-5 pb-6 rounded-b-3xl lg:rounded-2xl shadow-sm flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <AvatarImage
-              variant="elderly"
-              alt={user.name}
-              className="w-11 h-11 rounded-full border-2 border-light-inverse-primary"
-            />
-            <div className="min-w-0">
-              <p className="font-body text-sm text-light-on-primary-container">
-                สวัสดีครับ/ค่ะ
-              </p>
-              <h1 className="font-headline text-lg font-semibold text-light-on-primary truncate">
-                {user.name}
-              </h1>
-            </div>
-          </div>
-
-          <Link
-            href="/settings"
-            aria-label="ตั้งค่า"
-            className="w-11 h-11 rounded-full bg-light-primary-container text-light-on-primary inline-flex items-center justify-center hover:opacity-90 transition-opacity shrink-0"
-          >
-            <Settings className="w-5 h-5" aria-hidden="true" />
-          </Link>
-        </div>
-
-        {/* Status Summary Banner */}
-        <div className="rounded-2xl bg-light-primary-container p-3.5 flex items-center gap-3">
-          <ShieldCheck className="w-7 h-7 text-light-inverse-primary shrink-0" aria-hidden="true" />
-          <div>
-            <p className="font-title text-base font-semibold text-light-on-primary">
-              พร้อมช่วยตรวจสอบภัยออนไลน์
-            </p>
+      {/* Clean Minimal Header */}
+      <header className="bg-light-primary text-light-on-primary px-4 lg:px-6 py-4 rounded-b-3xl lg:rounded-2xl shadow-sm flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <AvatarImage
+            variant="elderly"
+            alt={user.name}
+            className="w-12 h-12 rounded-full border-2 border-light-inverse-primary"
+          />
+          <div className="min-w-0">
             <p className="font-body text-sm text-light-on-primary-container">
-              ส่งเฉพาะข้อความ ลิงก์ หรือภาพที่คุณสงสัย
+              สวัสดีครับ/ค่ะ
             </p>
+            <h1 className="font-headline text-xl font-bold text-light-on-primary truncate">
+              {user.name}
+            </h1>
           </div>
         </div>
+
+        <Link
+          href="/settings"
+          aria-label="ตั้งค่า"
+          className="w-12 h-12 rounded-full bg-light-primary-container text-light-on-primary inline-flex items-center justify-center hover:opacity-90 transition-opacity shrink-0"
+        >
+          <Settings className="w-6 h-6" aria-hidden="true" />
+        </Link>
       </header>
 
       <main className="px-4 lg:px-0 pt-5 flex flex-col gap-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
           <div className="lg:col-span-7 flex flex-col gap-4 justify-between">
-            {/* Primary Big Check Button */}
+            {/* 1. Primary Hero CTA */}
             <Link
               href="/scan"
-              className="rounded-3xl bg-light-secondary text-light-on-secondary p-6 shadow-md flex items-center gap-4 hover:bg-light-tertiary transition-colors"
+              className="min-h-[96px] rounded-3xl bg-light-secondary text-light-on-secondary p-6 shadow-md flex items-center gap-4 hover:bg-light-tertiary transition-colors"
             >
               <div className="w-16 h-16 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
                 <ScanText className="w-9 h-9" aria-hidden="true" />
               </div>
               <div className="flex-1 min-w-0">
-                <h2 className="font-headline text-xl font-semibold text-light-on-secondary">
-                  ตรวจสอบข้อความ / ลิงก์
+                <h2 className="font-headline text-2xl font-bold text-light-on-secondary">
+                  ตรวจข้อความ / รูปภาพ
                 </h2>
-                <p className="font-body text-base text-white/90 mt-0.5">
-                  วางข้อความ รูปภาพ หรือ QR Code เพื่อเช็กความเสี่ยง
+                <p className="font-body text-lg text-white/90 mt-0.5">
+                  วางข้อความ หรือเลือกรูป
                 </p>
               </div>
-              <ChevronRight className="w-7 h-7 shrink-0" aria-hidden="true" />
+              <ChevronRight className="w-8 h-8 shrink-0" aria-hidden="true" />
             </Link>
 
-            {/* Quick Action Grid */}
-            <section className="flex flex-col gap-2.5">
-              <h2 className="font-headline text-xl font-semibold text-light-primary">
-                เมนูช่วยเหลือด่วน
-              </h2>
-              <div className="grid grid-cols-2 gap-3">
-                <Link
-                  href="/evidence"
-                  className="bg-light-surface rounded-2xl p-4 border border-light-outline-variant shadow-sm flex flex-col gap-2.5 hover:bg-light-surface-container-low transition-colors"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
-                    <FolderLock className="w-6 h-6" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <h3 className="font-title text-lg font-semibold text-light-on-surface">
-                      แฟ้มหลักฐาน
-                    </h3>
-                    <p className="font-body text-base text-light-on-surface-variant tabular-nums">
-                      {evidenceList.length} รายการที่บันทึก
-                    </p>
-                  </div>
-                </Link>
+            {/* 2. Quick Help Grid (2x2 clean tiles, short labels) */}
+            <div className="grid grid-cols-2 gap-3">
+              <Link
+                href="/family"
+                className="bg-light-surface rounded-2xl p-4 border border-light-outline-variant shadow-sm flex flex-col gap-2.5 hover:bg-light-surface-container-low transition-colors"
+              >
+                <div className="w-12 h-12 rounded-xl bg-light-tertiary-container text-light-on-tertiary-container flex items-center justify-center">
+                  <Users className="w-6 h-6" aria-hidden="true" />
+                </div>
+                <div>
+                  <h3 className="font-title text-lg font-semibold text-light-on-surface">
+                    ครอบครัว
+                  </h3>
+                  <p className="font-body text-base text-light-on-surface-variant tabular-nums">
+                    {familyLinks.length} คน
+                  </p>
+                </div>
+              </Link>
 
-                <Link
-                  href="/cyber-police"
-                  className="bg-light-surface rounded-2xl p-4 border border-light-outline-variant shadow-sm flex flex-col gap-2.5 hover:bg-light-surface-container-low transition-colors"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
-                    <Shield className="w-6 h-6" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <h3 className="font-title text-lg font-semibold text-light-on-surface">
-                      เตรียมแจ้งตำรวจ
-                    </h3>
-                    <p className="font-body text-base text-light-on-surface-variant tabular-nums">
-                      สายด่วน 1441
-                    </p>
-                  </div>
-                </Link>
+              <Link
+                href="/emergency"
+                className="bg-danger-container text-on-danger-container rounded-2xl p-4 border border-danger/20 shadow-sm flex flex-col gap-2.5 hover:opacity-95 transition-opacity"
+              >
+                <div className="w-12 h-12 rounded-xl bg-danger text-on-danger flex items-center justify-center">
+                  <AlertTriangle className="w-6 h-6" aria-hidden="true" />
+                </div>
+                <div>
+                  <h3 className="font-title text-lg font-semibold text-on-danger-container">
+                    ฉุกเฉิน
+                  </h3>
+                  <p className="font-body text-base text-on-danger-container">
+                    ขอความช่วยเหลือ
+                  </p>
+                </div>
+              </Link>
 
-                <Link
-                  href="/family"
-                  className="bg-light-surface rounded-2xl p-4 border border-light-outline-variant shadow-sm flex flex-col gap-2.5 hover:bg-light-surface-container-low transition-colors"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-light-tertiary-container text-light-on-tertiary-container flex items-center justify-center">
-                    <Users className="w-6 h-6" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <h3 className="font-title text-lg font-semibold text-light-on-surface">
-                      เรียกครอบครัว
-                    </h3>
-                    <p className="font-body text-base text-light-on-surface-variant tabular-nums">
-                      เชื่อมต่อแล้ว {familyLinks.length} คน
-                    </p>
-                  </div>
-                </Link>
+              <Link
+                href="/evidence"
+                className="bg-light-surface rounded-2xl p-4 border border-light-outline-variant shadow-sm flex flex-col gap-2.5 hover:bg-light-surface-container-low transition-colors"
+              >
+                <div className="w-12 h-12 rounded-xl bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
+                  <FolderLock className="w-6 h-6" aria-hidden="true" />
+                </div>
+                <div>
+                  <h3 className="font-title text-lg font-semibold text-light-on-surface">
+                    แฟ้มหลักฐาน
+                  </h3>
+                  <p className="font-body text-base text-light-on-surface-variant tabular-nums">
+                    {evidenceList.length} รายการ
+                  </p>
+                </div>
+              </Link>
 
-                <Link
-                  href="/emergency"
-                  className="bg-danger-container text-on-danger-container rounded-2xl p-4 border border-danger/20 shadow-sm flex flex-col gap-2.5 hover:opacity-95 transition-opacity"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-danger text-on-danger flex items-center justify-center">
-                    <AlertTriangle className="w-6 h-6" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <h3 className="font-title text-lg font-semibold text-on-danger-container">
-                      ช่วยเหลือฉุกเฉิน
-                    </h3>
-                    <p className="font-body text-base text-on-danger-container">
-                      กดหยุดและขอความช่วยเหลือ
-                    </p>
-                  </div>
-                </Link>
-              </div>
-            </section>
+              <Link
+                href="/cyber-police"
+                className="bg-light-surface rounded-2xl p-4 border border-light-outline-variant shadow-sm flex flex-col gap-2.5 hover:bg-light-surface-container-low transition-colors"
+              >
+                <div className="w-12 h-12 rounded-xl bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
+                  <Shield className="w-6 h-6" aria-hidden="true" />
+                </div>
+                <div>
+                  <h3 className="font-title text-lg font-semibold text-light-on-surface">
+                    แจ้งตำรวจ 1441
+                  </h3>
+                  <p className="font-body text-base text-light-on-surface-variant">
+                    โทรปรึกษา
+                  </p>
+                </div>
+              </Link>
+            </div>
           </div>
 
-          {/* SENTINEL Voice Assistant Big Microphone Card */}
-          <section className="lg:col-span-5 bg-light-surface rounded-3xl p-5 border-2 border-light-secondary shadow-sm flex flex-col items-center justify-center text-center gap-4">
-            <div className="flex items-center gap-1.5 text-light-secondary">
-              <Volume2 className="w-5 h-5" aria-hidden="true" />
-              <span className="font-label text-base font-semibold">
-                ผู้ช่วยเสียง SENTINEL (ภาษาไทย)
-              </span>
-            </div>
-
+          {/* 3. Simplified Voice Assistant Button Card */}
+          <section className="lg:col-span-5 bg-light-surface rounded-3xl p-5 border-2 border-light-secondary shadow-sm flex flex-col items-center justify-center text-center gap-3.5">
             <button
               type="button"
               onClick={startVoiceListening}
@@ -588,49 +559,23 @@ export default function HomeDashboardPage() {
               <Mic className="w-11 h-11" aria-hidden="true" />
             </button>
 
-            <div>
-              <h3 className="font-title text-xl font-semibold text-light-primary">
-                กดปุ่มไมโครโฟนเพื่อพูดสั่งงาน
-              </h3>
-              <p className="font-body text-base text-light-on-surface-variant mt-1">
-                เช่น “ตรวจสอบข้อความ”, “เรียกครอบครัว”, “เก็บหลักฐาน” หรือ “แจ้งตำรวจ”
-              </p>
-            </div>
-
-            <div className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-light-surface-container-low text-light-on-surface-variant">
-              <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span className="font-label text-xs font-medium">
-                {settings.micOnlyOnPress
-                  ? 'ไมโครโฟนปิดอยู่ — เปิดเฉพาะตอนคุณกดปุ่ม'
-                  : 'เปิดไมโครโฟนเมื่อคุณแตะใช้งาน'}
-              </span>
-            </div>
+            <h3 className="font-title text-xl font-bold text-light-primary">
+              กดเพื่อพูดสั่งงาน
+            </h3>
           </section>
         </div>
 
-        {/* Recent Check Preview */}
+        {/* 4. Compact Recent Check Strip */}
         {latestItem && (
-          <section className="flex flex-col gap-2.5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-headline text-xl font-semibold text-light-primary">
-                การตรวจสอบล่าสุด
-              </h2>
-              <Link
-                href="/evidence"
-                className="font-label text-sm font-semibold text-light-secondary hover:underline whitespace-nowrap"
-              >
-                ดูทั้งหมด
-              </Link>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleOpenRecentAnalysis}
-              className="w-full text-left bg-light-surface rounded-2xl p-4 border border-light-outline-variant shadow-sm flex flex-col gap-2 hover:bg-light-surface-container-low transition-colors cursor-pointer"
-            >
-              <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={handleOpenRecentAnalysis}
+            className="w-full text-left bg-light-surface rounded-2xl p-4 border border-light-outline-variant shadow-sm flex items-center justify-between gap-3 hover:bg-light-surface-container-low transition-colors cursor-pointer"
+          >
+            <div className="min-w-0 flex flex-col gap-1">
+              <div className="flex items-center gap-2">
                 <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-label text-xs font-semibold whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg font-label text-xs font-semibold whitespace-nowrap ${
                     latestItem.level === 'danger'
                       ? 'bg-danger-container text-on-danger-container'
                       : latestItem.level === 'caution'
@@ -639,33 +584,30 @@ export default function HomeDashboardPage() {
                   }`}
                 >
                   {latestItem.level === 'danger' ? (
-                    <ShieldAlert className="w-4 h-4" aria-hidden="true" />
+                    <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
                   ) : latestItem.level === 'caution' ? (
-                    <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+                    <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
                   ) : (
-                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                   )}
                   <span>
                     {latestItem.level === 'danger'
-                      ? 'พบสัญญาณเสี่ยงสูง'
+                      ? 'อันตราย'
                       : latestItem.level === 'caution'
-                        ? 'ควรตรวจสอบเพิ่มเติม'
-                        : 'ยังไม่พบสัญญาณเสี่ยงชัดเจน'}
+                        ? 'ระวัง'
+                        : 'ปกติ'}
                   </span>
                 </span>
                 <span className="font-mono text-xs text-light-outline tabular-nums">
-                  {latestItem.dateLabel} · {latestItem.timeLabel}
+                  ล่าสุด · {latestItem.timeLabel}
                 </span>
               </div>
-
-              <p className="font-title text-lg font-semibold text-light-on-surface">
+              <p className="font-title text-lg font-semibold text-light-on-surface truncate">
                 {latestItem.title}
               </p>
-              <p className="font-body text-base text-light-on-surface-variant">
-                แตะเพื่อดูเหตุผลและคำแนะนำจาก AI
-              </p>
-            </button>
-          </section>
+            </div>
+            <ChevronRight className="w-6 h-6 text-light-outline shrink-0" aria-hidden="true" />
+          </button>
         )}
       </main>
 

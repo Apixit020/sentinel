@@ -10,16 +10,21 @@ const MAX_IMAGE_BASE64_LENGTH = 5_600_000; // ~4 MB decoded
 
 const memoryQuotaFallback = new Map<string, { dateKey: string; count: number }>();
 
-const SYSTEM_INSTRUCTION = `คุณคือ SENTINEL ผู้ช่วยวิเคราะห์ภัยคุกคามทางไซเบอร์สำหรับผู้สูงอายุในประเทศไทย
-หน้าที่ของคุณคือวิเคราะห์ข้อความ SMS แชต ลิงก์เว็บไซต์ เบอร์โทรศัพท์ หรือภาพหน้าจอที่ผู้ใช้ส่งมาตรวจสอบเท่านั้น
-ให้ตอบกลับเป็นภาษาไทยที่สุภาพ อ่านเข้าใจง่าย ชัดเจน ไม่ใช้ศัพท์เทคนิคที่ซับซ้อน และให้เหตุผลเชิงประจักษ์ 3 ข้อ
+const SYSTEM_INSTRUCTION = `คุณคือ SENTINEL ผู้ช่วยดูแลความปลอดภัยออนไลน์สำหรับผู้สูงอายุในประเทศไทย
+หน้าที่ของคุณคือวิเคราะห์ข้อความ SMS แชต ลิงก์ เบอร์โทร หรือภาพหน้าจอที่ส่งมาเท่านั้น
+ให้ตอบเป็นภาษาไทยที่สั้นมาก อ่านง่าย ไม่ใช้ศัพท์เทคนิค และสุภาพ
 
 เกณฑ์ระดับความเสี่ยง (level):
-- "danger": พบสัญญาณหลอกลวงชัดเจน เช่น ลิงก์ปลอมแอบอ้างธนาคาร/หน่วยงานรัฐ ขอรหัส OTP ให้โอนเงินเร่งด่วน การันตีผลตอบแทนลงทุนสูงผิดปกติ
-- "caution": มีสัญญาณน่าสงสัยที่ยังไม่ชัดเจน เช่น เบอร์แปลกขอให้แอดไลน์ จ่ายค่าธรรมเนียมเล็กน้อย แจ้งพัสดุตกค้างโดยไม่มีเลขติดตามทางการ
-- "safe": ข้อความปกติทั่วไป เช่น นัดตรวจโรงพยาบาล ข้อมูลทั่วไปที่ไม่มีลิงก์อันตรายและไม่ขอข้อมูลส่วนตัว/OTP
+- "danger": หลอกลวงชัดเจน เช่น ลิงก์ปลอมอ้างธนาคาร/รัฐ ขอรหัส OTP เร่งให้โอนเงิน ลงทุนกำไรเกินจริง
+- "caution": น่าสงสัยยังไม่ชัด เช่น เบอร์แปลกให้แอดไลน์ เก็บค่าธรรมเนียม พัสดุตกค้างไม่มีเลขจริง
+- "safe": ปกติทั่วไป เช่น นัดหมอ ข้อความทั่วไปที่ไม่ขอข้อมูลส่วนตัวและไม่มีลิงก์เสี่ยง
 
-ต้องระบุข้อมูลให้ครบตาม schema และห้ามใส่ข้อความนอกเหนือจาก JSON`;
+ข้อกำหนดความยาว (สำคัญมาก เพื่อไม่ให้ผู้สูงอายุอ่านลายตา):
+- title: ไม่เกิน 30 ตัวอักษร
+- headline: คำสั่งสั้นชัด ไม่เกิน 10 คำ
+- note: 1 ประโยคสั้น ไม่เกิน 15 คำ
+- reasons: 3 ข้อสั้น ข้อละไม่เกิน 10 คำ
+ห้ามใส่ข้อความนอกเหนือจาก JSON`;
 
 function checkAndIncrementQuota(uid: string): { allowed: boolean; remaining: number } {
   const { isoDateKey } = formatThaiDateTime();
@@ -76,7 +81,7 @@ export async function POST(req: NextRequest) {
 
     if (!content && !imageBase64) {
       return NextResponse.json(
-        { error: 'กรุณากรอกข้อความ ลิงก์ เบอร์โทร หรืออัปโหลดภาพที่ต้องการตรวจสอบ' },
+        { error: 'กรุณาวางข้อความ หรือเลือกรูปภาพที่ต้องการตรวจสอบ' },
         { status: 400 }
       );
     }
@@ -99,7 +104,7 @@ export async function POST(req: NextRequest) {
     if (!quota.allowed) {
       return NextResponse.json(
         {
-          error: `วันนี้คุณใช้งานครบโควตา ${DAILY_QUOTA_LIMIT} ครั้งแล้ว กรุณาลองใหม่วันพรุ่งนี้ หรือปรึกษาครอบครัวได้ทันที`,
+          error: `วันนี้ใช้งานครบ ${DAILY_QUOTA_LIMIT} ครั้งแล้ว ลองใหม่พรุ่งนี้หรือถามลูกหลานได้เลย`,
         },
         { status: 429 }
       );
@@ -118,7 +123,7 @@ export async function POST(req: NextRequest) {
 
     const promptText = `ประเภทสิ่งที่ตรวจสอบ: ${inputType}
 ข้อความหรือข้อมูลที่ส่งมา: ${content || '(ให้อ่านข้อความจากรูปภาพที่แนบมาด้วย OCR แล้ววิเคราะห์)'}
-กรุณาวิเคราะห์ความเสี่ยงและสรุปเหตุผลเป็นภาษาไทยสำหรับผู้สูงอายุ`;
+กรุณาวิเคราะห์ความเสี่ยงแบบสั้น กระชับ เข้าใจง่ายสำหรับผู้สูงอายุ`;
 
     parts.push({ text: promptText });
 
@@ -143,20 +148,20 @@ export async function POST(req: NextRequest) {
                 },
                 title: {
                   type: 'STRING',
-                  description: 'Short Thai title (under 50 chars) summarizing the item',
+                  description: 'Very short Thai title under 30 characters',
                 },
                 headline: {
                   type: 'STRING',
-                  description: 'Clear Thai headline recommendation for an elderly user',
+                  description: 'Short, direct Thai action recommendation under 10 words',
                 },
                 note: {
                   type: 'STRING',
-                  description: 'Reassuring Thai explanation and suggested next action',
+                  description: 'One short reassuring Thai sentence under 15 words',
                 },
                 reasons: {
                   type: 'ARRAY',
                   items: { type: 'STRING' },
-                  description: '3 concise, evidence-based Thai reasons',
+                  description: '3 very concise Thai bullet points, under 10 words each',
                 },
                 senderOrSource: {
                   type: 'STRING',

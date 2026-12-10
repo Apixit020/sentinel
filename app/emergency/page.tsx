@@ -80,11 +80,10 @@ export default function EmergencyHelpPage() {
             <Hand className="w-9 h-9" aria-hidden="true" />
           </div>
           <h2 className="font-headline text-2xl font-bold">
-            ตั้งสติ และหยุดทำรายการทันที
+            หยุดทำรายการทันที
           </h2>
-          <p className="font-body text-lg max-w-prose leading-relaxed">
-            วางสายหรือปิดหน้าจอนั้นไว้ก่อน ยังไม่ต้องโอนเงินและไม่ต้องบอกรหัส OTP
-            ให้ใครครับ/ค่ะ
+          <p className="font-body text-xl max-w-prose leading-relaxed">
+            อย่าเพิ่งโอนเงิน และอย่าบอกรหัส OTP ให้ใครครับ/ค่ะ
           </p>
         </section>
 
@@ -95,14 +94,14 @@ export default function EmergencyHelpPage() {
               type="button"
               disabled={sendingAlert}
               onClick={handleTriggerEmergencyAlert}
-              className="min-h-[60px] w-full px-5 py-3.5 rounded-2xl bg-danger text-on-danger font-label text-base font-semibold inline-flex items-center justify-center gap-2.5 shadow-sm hover:opacity-95 cursor-pointer"
+              className="min-h-[60px] w-full px-5 py-3.5 rounded-2xl bg-danger text-on-danger font-label text-lg font-semibold inline-flex items-center justify-center gap-2.5 shadow-sm hover:opacity-95 cursor-pointer"
             >
               {sendingAlert ? (
                 <Loader2 className="w-6 h-6 animate-spin" aria-hidden="true" />
               ) : (
                 <BellRing className="w-6 h-6" aria-hidden="true" />
               )}
-              <span>ส่งแจ้งเตือนฉุกเฉินเข้าแดชบอร์ดครอบครัวทันที</span>
+              <span>แจ้งเตือนด่วนหาลูกหลานทันที</span>
             </button>
             {alertSentCount !== null && (
               <p className="rounded-xl bg-safe-container text-on-safe-container p-3.5 font-body text-base text-center">

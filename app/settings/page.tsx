@@ -106,53 +106,18 @@ export default function SettingsPage() {
             <div className="flex items-center gap-2 text-light-primary">
               <ShieldCheck className="w-6 h-6" aria-hidden="true" />
               <h3 className="font-headline text-xl font-semibold">
-                ความเป็นส่วนตัวและความปลอดภัย
+                ความเป็นส่วนตัว
               </h3>
             </div>
 
-            <label className="flex items-center justify-between gap-4 py-2 border-b border-light-outline-variant/60">
-              <div>
-                <p className="font-title text-base font-semibold text-light-on-surface">
-                  ขออนุญาตก่อนอ่านข้อความ
-                </p>
-                <p className="font-body text-sm text-light-on-surface-variant">
-                  ไม่อ่านแชตหรือ SMS อัตโนมัติ
-                </p>
-              </div>
-              <input
-                type="checkbox"
-                checked
-                disabled
-                aria-label="ขออนุญาตก่อนอ่านข้อความ (เปิดใช้งานเสมอ)"
-                className="w-6 h-6 rounded text-light-primary shrink-0"
-              />
-            </label>
-
-            <label className="flex items-center justify-between gap-4 py-2 border-b border-light-outline-variant/60">
-              <div>
-                <p className="font-title text-base font-semibold text-light-on-surface">
-                  ไม่บันทึกสายโทรอัตโนมัติ
-                </p>
-                <p className="font-body text-sm text-light-on-surface-variant">
-                  คุ้มครองความเป็นส่วนตัวทุกการสนทนา
-                </p>
-              </div>
-              <input
-                type="checkbox"
-                checked
-                disabled
-                aria-label="ไม่บันทึกสายโทรอัตโนมัติ (เปิดใช้งานเสมอ)"
-                className="w-6 h-6 rounded text-light-primary shrink-0"
-              />
-            </label>
+            <div className="rounded-xl bg-safe-container text-on-safe-container px-4 py-3 font-body text-base">
+              ระบบไม่อ่านแชตและไม่บันทึกสายโทรอัตโนมัติ
+            </div>
 
             <label className="flex items-center justify-between gap-4 py-2 cursor-pointer">
               <div>
                 <p className="font-title text-base font-semibold text-light-on-surface">
-                  เปิดไมโครโฟนเฉพาะตอนกดปุ่ม
-                </p>
-                <p className="font-body text-sm text-light-on-surface-variant">
-                  ไม่ฟังเสียงตลอดเวลา
+                  เปิดไมค์เฉพาะตอนกดปุ่ม
                 </p>
               </div>
               <input
@@ -169,13 +134,13 @@ export default function SettingsPage() {
             <div className="flex items-center gap-2 text-light-primary">
               <Volume2 className="w-6 h-6" aria-hidden="true" />
               <h3 className="font-headline text-xl font-semibold">
-                ผู้ช่วยเสียงภาษาไทย
+                เสียงพูดภาษาไทย
               </h3>
             </div>
 
             <label className="flex flex-col gap-1.5">
               <span className="font-label text-base font-semibold text-light-on-surface">
-                ความเร็วในการพูด
+                ความเร็วเสียง
               </span>
               <select
                 value={settings.speechSpeed}
@@ -186,18 +151,15 @@ export default function SettingsPage() {
                 }
                 className="min-h-[48px] px-3.5 rounded-xl border border-light-outline bg-light-surface font-body text-base text-light-on-surface"
               >
-                <option value="slow">ช้าและชัดเจน (แนะนำสำหรับผู้สูงอายุ)</option>
-                <option value="normal">ปานกลาง</option>
+                <option value="slow">ช้าและชัด (แนะนำ)</option>
+                <option value="normal">ปกติ</option>
               </select>
             </label>
 
             <label className="flex items-center justify-between gap-4 py-2 cursor-pointer">
               <div>
                 <p className="font-title text-base font-semibold text-light-on-surface">
-                  แสดงคำบรรยายข้อความเสมอ
-                </p>
-                <p className="font-body text-sm text-light-on-surface-variant">
-                  สำหรับผู้ที่ไม่ได้ยินเสียงชัดเจน
+                  แสดงข้อความคำพูดด้วย
                 </p>
               </div>
               <input

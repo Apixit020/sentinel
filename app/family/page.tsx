@@ -132,15 +132,15 @@ export default function FamilyConnectPage() {
       </header>
 
       <main className="px-4 lg:px-0 pt-5 flex flex-col gap-5">
-        {/* Consent Notice */}
-        <div className="rounded-2xl bg-light-secondary-container text-light-on-secondary-container p-4 flex items-start gap-3 border border-light-outline-variant">
-          <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="font-body text-base">
-            {isFamily
-              ? 'คุณจะเห็นการแจ้งเตือนและหลักฐานเฉพาะเมื่อผู้สูงอายุเปิดสิทธิ์หรือกดส่งมาให้เท่านั้น'
-              : 'ครอบครัวจะเห็นการแจ้งเตือนหรือสรุปเหตุการณ์เฉพาะเมื่อคุณเปิดสิทธิ์หรือกดยินยอมส่งเท่านั้น'}
-          </p>
-        </div>
+        {/* Consent Notice (shown for family role) */}
+        {isFamily && (
+          <div className="rounded-2xl bg-light-secondary-container text-light-on-secondary-container p-4 flex items-start gap-3 border border-light-outline-variant">
+            <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="font-body text-base">
+              คุณจะเห็นการแจ้งเตือนและหลักฐานเฉพาะเมื่อผู้สูงอายุเปิดสิทธิ์หรือกดส่งมาให้เท่านั้น
+            </p>
+          </div>
+        )}
 
         {/* Invite Code Card for Elderly, OR Connect Form CTA for Family */}
         {!isFamily ? (
@@ -148,12 +148,9 @@ export default function FamilyConnectPage() {
             <div className="flex items-center gap-2 text-light-primary">
               <KeyRound className="w-5 h-5 text-light-secondary" aria-hidden="true" />
               <h2 className="font-headline text-lg font-bold">
-                รหัสเชิญครอบครัวของคุณ (6 หลัก)
+                ส่งรหัสนี้ให้ลูกหลาน (6 หลัก)
               </h2>
             </div>
-            <p className="font-body text-base text-light-on-surface-variant">
-              ให้ลูกหลานสมัครบัญชีบทบาท &ldquo;ครอบครัว&rdquo; แล้วกรอกรหัสนี้เพื่อเชื่อมบัญชีกัน
-            </p>
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-light-surface-container-low p-4 border border-light-outline-variant">
               <span className="font-mono text-3xl font-bold tracking-[0.25em] text-light-primary">
                 {user?.inviteCode || '------'}
@@ -182,7 +179,7 @@ export default function FamilyConnectPage() {
                   className="min-h-[44px] px-3.5 rounded-xl bg-light-primary text-light-on-primary font-label text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Share2 className="w-4 h-4" aria-hidden="true" />
-                  <span>ส่งให้ลูกหลาน</span>
+                  <span>ส่งรหัส</span>
                 </button>
               </div>
             </div>
@@ -202,10 +199,10 @@ export default function FamilyConnectPage() {
         {!isFamily && (
           <Link
             href="/emergency"
-            className="min-h-[56px] w-full px-6 py-3.5 rounded-2xl bg-danger text-on-danger font-label text-base font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:opacity-95 whitespace-nowrap"
+            className="min-h-[56px] w-full px-6 py-3.5 rounded-2xl bg-danger text-on-danger font-label text-lg font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:opacity-95 whitespace-nowrap"
           >
             <AlertTriangle className="w-5 h-5" aria-hidden="true" />
-            <span>ขอความช่วยเหลือฉุกเฉินทันที</span>
+            <span>ขอความช่วยเหลือฉุกเฉิน</span>
           </Link>
         )}
 
@@ -213,7 +210,7 @@ export default function FamilyConnectPage() {
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-headline text-xl font-semibold text-light-primary">
-              {isFamily ? 'ผู้สูงอายุที่เชื่อมต่อแล้ว' : 'บุคคลที่ไว้ใจ'} (
+              {isFamily ? 'ผู้สูงอายุที่เชื่อมต่อแล้ว' : 'ลูกหลานของคุณ'} (
               <span className="tabular-nums">{familyLinks.length}</span> คน)
             </h2>
           </div>
@@ -223,12 +220,12 @@ export default function FamilyConnectPage() {
               <p className="font-title text-base font-semibold text-light-primary">
                 {isFamily
                   ? 'ยังไม่มีผู้สูงอายุที่เชื่อมต่อ'
-                  : 'ยังไม่มีสมาชิกครอบครัวที่เชื่อมต่อ'}
+                  : 'ยังไม่มีลูกหลานเชื่อมต่อ'}
               </p>
               <p className="font-body text-sm text-light-on-surface-variant">
                 {isFamily
                   ? 'กดปุ่มด้านบนเพื่อกรอกรหัส 6 หลักจากเครื่องของผู้สูงอายุ'
-                  : 'ส่งรหัสเชิญ 6 หลักด้านบนให้ลูกหลานเพื่อเชื่อมต่อบัญชีกัน'}
+                  : 'กดปุ่ม "ส่งรหัส" ด้านบนให้ลูกหลาน'}
               </p>
             </div>
           ) : (
@@ -268,7 +265,7 @@ export default function FamilyConnectPage() {
                       <div className="flex flex-col gap-2.5 pt-3 border-t border-light-outline-variant/60">
                         <label className="flex items-center justify-between gap-3 cursor-pointer">
                           <span className="font-body text-base text-light-on-surface">
-                            แจ้งเตือนอัตโนมัติเมื่อบันทึกความเสี่ยงสูง
+                            เตือนเมื่อพบข้อความอันตราย
                           </span>
                           <input
                             type="checkbox"
@@ -279,7 +276,7 @@ export default function FamilyConnectPage() {
                         </label>
                         <label className="flex items-center justify-between gap-3 cursor-pointer">
                           <span className="font-body text-base text-light-on-surface">
-                            แจ้งเตือนเมื่อกดขอความช่วยเหลือฉุกเฉิน
+                            เตือนเมื่อกดปุ่มฉุกเฉิน
                           </span>
                           <input
                             type="checkbox"

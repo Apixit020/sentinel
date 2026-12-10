@@ -6,69 +6,56 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   Settings,
-  ShieldCheck,
-  MessageSquareWarning,
-  Link2,
-  Phone,
-  QrCode,
   Brain,
   ImagePlus,
   Loader2,
   AlertCircle,
+  ClipboardPaste,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { useSentinel } from '@/components/SentinelProvider';
 import { formatThaiDateTime } from '@/lib/date-th';
-import { RiskLevel, SCAN_SAMPLE_MESSAGES, ScanInputType } from '@/lib/sentinel-types';
+import { RiskLevel, SCAN_SAMPLE_MESSAGES } from '@/lib/sentinel-types';
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB
-
-const SCAN_TYPES: Array<{
-  id: ScanInputType;
-  label: string;
-  inputTitle: string;
-  icon: typeof MessageSquareWarning;
-}> = [
-  {
-    id: 'sms',
-    label: 'ข้อความ',
-    inputTitle: 'วางข้อความ SMS หรือแชตที่น่าสงสัย',
-    icon: MessageSquareWarning,
-  },
-  {
-    id: 'link',
-    label: 'ลิงก์เว็บ',
-    inputTitle: 'วางลิงก์เว็บไซต์ (URL) ที่ต้องการตรวจสอบ',
-    icon: Link2,
-  },
-  {
-    id: 'phone',
-    label: 'เบอร์โทร',
-    inputTitle: 'กรอกหมายเลขโทรศัพท์ที่โทรเข้ามา',
-    icon: Phone,
-  },
-  {
-    id: 'image',
-    label: 'ภาพ / QR',
-    inputTitle: 'วางข้อความจากภาพหรืออัปโหลดภาพสลิป / QR Code',
-    icon: QrCode,
-  },
-];
 
 export default function ScanAndCheckPage() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const { setCurrentAnalysis, getIdToken } = useSentinel();
+  const { setCurrentAnalysis, getIdToken, user } = useSentinel();
+  const isFamily = user?.role === 'family';
 
-  const [scanType, setScanType] = useState<ScanInputType>('sms');
   const [scanInput, setScanInput] = useState('');
   const [uploadedImageName, setUploadedImageName] = useState<string>('');
   const [imageBase64, setImageBase64] = useState<string>('');
   const [imageMimeType, setImageMimeType] = useState<string>('');
+  const [showSamples, setShowSamples] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const activeConfig = SCAN_TYPES.find((t) => t.id === scanType) || SCAN_TYPES[0];
+  const detectInputType = (): 'sms' | 'link' | 'phone' | 'image' => {
+    if (imageBase64) return 'image';
+    const trimmed = scanInput.trim();
+    if (/^https?:\/\//i.test(trimmed) || /\.[a-z]{2,}\//i.test(trimmed)) return 'link';
+    if (/^[0-9+\-\s()]{7,18}$/.test(trimmed)) return 'phone';
+    return 'sms';
+  };
+
+  const handlePasteFromClipboard = async () => {
+    setErrorMsg('');
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text?.trim()) {
+        setScanInput(text.trim());
+      } else {
+        setErrorMsg('ยังไม่มีข้อความที่คัดลอกไว้ ให้กดค้างที่ช่องข้อความแล้วเลือก "วาง" ได้เลย');
+      }
+    } catch {
+      setErrorMsg('กดค้างที่ช่องข้อความด้านล่าง แล้วเลือก "วาง" ได้เลยครับ/ค่ะ');
+    }
+  };
 
   const fillSample = (level: RiskLevel) => {
     const sample = SCAN_SAMPLE_MESSAGES[level];
@@ -76,7 +63,6 @@ export default function ScanAndCheckPage() {
     setUploadedImageName('');
     setImageBase64('');
     setImageMimeType('');
-    setScanType(sample.scanType);
     setScanInput(sample.text);
   };
 
@@ -84,12 +70,11 @@ export default function ScanAndCheckPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > MAX_IMAGE_BYTES) {
-      setErrorMsg('ขนาดภาพใหญ่เกิน 4 MB กรุณาเลือกรูปที่เล็กลงหรือแคปภาพเฉพาะส่วนข้อความ');
+      setErrorMsg('รูปภาพใหญ่เกินไป กรุณาเลือกรูปที่เล็กลง');
       return;
     }
 
     setErrorMsg('');
-    setScanType('image');
     setUploadedImageName(file.name);
     setImageMimeType(file.type || 'image/jpeg');
 
@@ -105,17 +90,18 @@ export default function ScanAndCheckPage() {
   const runAnalysis = async () => {
     const trimmed = scanInput.trim();
     if (!trimmed && !imageBase64) {
-      setErrorMsg('กรุณาวางข้อความ ลิงก์ เบอร์โทร หรืออัปโหลดภาพที่ต้องการตรวจสอบ');
+      setErrorMsg('กรุณาวางข้อความ หรือเลือกรูปภาพที่ต้องการตรวจก่อน');
       return;
     }
 
+    const scanType = detectInputType();
     setErrorMsg('');
     setLoading(true);
 
     try {
       const idToken = await getIdToken();
       if (!idToken) {
-        throw new Error('กรุณาเข้าสู่ระบบก่อนใช้งานการวิเคราะห์ AI');
+        throw new Error('กรุณาเข้าสู่ระบบก่อนใช้งาน');
       }
 
       const res = await fetch('/api/analyze', {
@@ -134,7 +120,7 @@ export default function ScanAndCheckPage() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'เกิดข้อผิดพลาดในการเชื่อมต่อ AI');
+        throw new Error(data.error || 'ไม่สามารถเชื่อมต่อระบบได้ กรุณาลองใหม่');
       }
 
       const { dateLabel, timeLabel } = formatThaiDateTime();
@@ -148,7 +134,7 @@ export default function ScanAndCheckPage() {
         senderOrSource: data.senderOrSource,
         detectedLink: data.detectedLink || undefined,
         extractedText: data.extractedText || undefined,
-        analyzedText: data.extractedText || trimmed || `[ภาพหน้าจอ: ${uploadedImageName}]`,
+        analyzedText: data.extractedText || trimmed || `[รูปภาพ: ${uploadedImageName}]`,
         scanType,
         analyzedAtDate: dateLabel,
         analyzedAtTime: timeLabel,
@@ -156,7 +142,7 @@ export default function ScanAndCheckPage() {
 
       router.push('/risk-analysis');
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'ไม่สามารถวิเคราะห์ได้ในขณะนี้';
+      const msg = err instanceof Error ? err.message : 'ไม่สามารถตรวจสอบได้ในขณะนี้';
       setErrorMsg(msg);
     } finally {
       setLoading(false);
@@ -176,7 +162,7 @@ export default function ScanAndCheckPage() {
             <ArrowLeft className="w-6 h-6" aria-hidden="true" />
           </Link>
           <h1 className="font-headline text-xl font-bold text-light-on-primary">
-            ตรวจสอบความเสี่ยง
+            {isFamily ? 'ช่วยตรวจสอบข้อความ' : 'ตรวจข้อความ / รูปภาพ'}
           </h1>
         </div>
         <Link
@@ -189,64 +175,47 @@ export default function ScanAndCheckPage() {
       </header>
 
       <main className="px-4 lg:px-0 pt-5 flex flex-col gap-5">
-        {/* Privacy Notice */}
-        <div
-          role="alert"
-          className="rounded-2xl bg-light-secondary-container text-light-on-secondary-container p-4 flex items-start gap-3 border border-light-outline-variant"
-        >
-          <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="font-body text-base">
-            AI จะตรวจเฉพาะข้อมูลที่คุณเลือกวางหรืออัปโหลดในหน้านี้เท่านั้น (จำกัด 25 ครั้ง/วัน)
-          </p>
-        </div>
-
-        {/* Input Type Selector */}
-        <section className="flex flex-col gap-2">
-          <span className="font-label text-base font-semibold text-light-on-surface">
-            เลือกสิ่งที่ต้องการตรวจสอบ
-          </span>
-          <div className="grid grid-cols-4 gap-2">
-            {SCAN_TYPES.map((item) => {
-              const Icon = item.icon;
-              const active = scanType === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setScanType(item.id)}
-                  className={`min-h-[68px] p-2 rounded-2xl flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
-                    active
-                      ? 'bg-light-primary text-light-on-primary shadow-sm'
-                      : 'bg-light-surface text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low'
-                  }`}
-                >
-                  <Icon className="w-6 h-6" aria-hidden="true" />
-                  <span className="font-label text-xs font-medium">{item.label}</span>
-                </button>
-              );
-            })}
+        {/* Single Unified Input Card */}
+        <section className="bg-light-surface rounded-3xl p-5 border border-light-outline-variant shadow-sm flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="scan-textarea"
+              className="font-title text-lg font-semibold text-light-on-surface"
+            >
+              วางข้อความ หรือ ลิงก์ ที่นี่
+            </label>
+            <button
+              type="button"
+              onClick={handlePasteFromClipboard}
+              className="min-h-[42px] px-3.5 rounded-xl bg-light-secondary-container text-light-on-secondary-container font-label text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <ClipboardPaste className="w-4 h-4" aria-hidden="true" />
+              <span>วางข้อความ</span>
+            </button>
           </div>
-        </section>
 
-        {/* Input Box */}
-        <section className="bg-light-surface rounded-2xl p-5 border border-light-outline-variant shadow-sm flex flex-col gap-4">
-          <label className="flex flex-col gap-2">
-            <span className="font-label text-base font-semibold text-light-on-surface">
-              {activeConfig.inputTitle}
-            </span>
-            <textarea
-              rows={4}
-              value={scanInput}
-              onChange={(e) => setScanInput(e.target.value)}
-              placeholder="วางข้อความ ลิงก์ หรือเบอร์โทรที่ได้รับที่นี่..."
-              className="w-full rounded-2xl bg-light-surface border border-light-outline p-3.5 font-body text-lg text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-secondary"
-            />
-          </label>
+          <textarea
+            id="scan-textarea"
+            rows={4}
+            value={scanInput}
+            onChange={(e) => setScanInput(e.target.value)}
+            placeholder="แตะตรงนี้แล้ววางข้อความ..."
+            className="w-full rounded-2xl bg-light-surface border border-light-outline p-4 font-body text-lg text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-secondary"
+          />
 
-          {uploadedImageName && (
-            <div className="rounded-xl bg-light-surface-container-low px-3.5 py-2.5 flex items-center justify-between text-sm">
-              <span className="font-body text-light-on-surface truncate">
-                แนบไฟล์ภาพแล้ว: <strong>{uploadedImageName}</strong>
+          {/* Image Upload inside same flow */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+
+          {uploadedImageName ? (
+            <div className="rounded-2xl bg-light-secondary-container/60 px-4 py-3 flex items-center justify-between gap-2">
+              <span className="font-body text-base text-light-on-surface truncate">
+                เลือกรูปแล้ว: <strong>{uploadedImageName}</strong>
               </span>
               <button
                 type="button"
@@ -255,107 +224,98 @@ export default function ScanAndCheckPage() {
                   setImageBase64('');
                   setImageMimeType('');
                 }}
-                className="font-label text-danger font-medium ml-3 cursor-pointer whitespace-nowrap"
+                className="min-h-[38px] px-3 rounded-xl bg-light-surface font-label text-sm text-danger font-semibold cursor-pointer whitespace-nowrap"
               >
-                ลบภาพ
+                ลบรูป
               </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="min-h-[56px] w-full px-4 py-3 rounded-2xl bg-light-surface-container-low border border-dashed border-light-outline text-light-primary font-label text-base font-semibold inline-flex items-center justify-center gap-2.5 hover:bg-light-surface-container cursor-pointer"
+            >
+              <ImagePlus className="w-6 h-6 text-light-secondary" aria-hidden="true" />
+              <span>หรือ เลือกรูปภาพหน้าจอ / QR</span>
+            </button>
+          )}
+
+          {errorMsg && (
+            <div
+              role="alert"
+              className="rounded-xl bg-danger-container text-on-danger-container p-3.5 flex items-start gap-2.5 text-base"
+            >
+              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="font-body">{errorMsg}</p>
             </div>
           )}
 
-          {/* Optional quick sample texts for first-time testers */}
-          <div className="flex flex-col gap-2">
-            <span className="font-label text-sm font-medium text-light-on-surface-variant">
-              ทดลองใส่ข้อความตัวอย่าง (เพื่อทดสอบระบบ AI):
-            </span>
-            <div className="flex flex-wrap gap-2">
+          {/* Giant Primary CTA */}
+          <button
+            type="button"
+            onClick={runAnalysis}
+            disabled={loading}
+            className="min-h-[64px] w-full px-6 py-4 rounded-2xl bg-light-primary text-light-on-primary font-label text-xl font-semibold inline-flex items-center justify-center gap-2.5 shadow-md hover:bg-light-primary-container transition-colors disabled:opacity-70 cursor-pointer whitespace-nowrap"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="w-6 h-6 animate-spin" aria-hidden="true" />
+                <span>กำลังตรวจสอบให้...</span>
+              </>
+            ) : (
+              <>
+                <Brain className="w-6 h-6" aria-hidden="true" />
+                <span>ตรวจดูว่าปลอดภัยไหม</span>
+              </>
+            )}
+          </button>
+
+          <p className="text-center font-body text-sm text-light-on-surface-variant">
+            ตรวจเฉพาะสิ่งที่คุณส่งมาเท่านั้น
+          </p>
+        </section>
+
+        {/* Collapsible Optional Sample Drawer */}
+        <div className="flex flex-col items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowSamples((prev) => !prev)}
+            className="min-h-[40px] px-4 rounded-xl text-light-secondary font-label text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:underline"
+          >
+            <span>ลองใช้ข้อความตัวอย่าง</span>
+            {showSamples ? (
+              <ChevronUp className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="w-4 h-4" aria-hidden="true" />
+            )}
+          </button>
+
+          {showSamples && (
+            <div className="w-full flex flex-wrap justify-center gap-2 p-3 rounded-2xl bg-light-surface border border-light-outline-variant">
               <button
                 type="button"
                 onClick={() => fillSample('danger')}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-danger-container text-on-danger-container font-label text-xs font-semibold hover:opacity-90 cursor-pointer whitespace-nowrap"
+                className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-danger-container text-on-danger-container font-label text-sm font-semibold hover:opacity-90 cursor-pointer"
               >
                 SMS หลอกขอ OTP
               </button>
               <button
                 type="button"
                 onClick={() => fillSample('caution')}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-caution-container text-on-caution-container font-label text-xs font-semibold hover:opacity-90 cursor-pointer whitespace-nowrap"
+                className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-caution-container text-on-caution-container font-label text-sm font-semibold hover:opacity-90 cursor-pointer"
               >
                 เบอร์แปลกอ้างพัสดุ
               </button>
               <button
                 type="button"
                 onClick={() => fillSample('safe')}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-safe-container text-on-safe-container font-label text-xs font-semibold hover:opacity-90 cursor-pointer whitespace-nowrap"
+                className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-safe-container text-on-safe-container font-label text-sm font-semibold hover:opacity-90 cursor-pointer"
               >
-                ข้อความแจ้งนัดหมอ
+                ข้อความนัดหมอ
               </button>
             </div>
-          </div>
-
-          {errorMsg && (
-            <div
-              role="alert"
-              className="rounded-xl bg-danger-container text-on-danger-container p-3.5 flex items-start gap-2.5 text-sm"
-            >
-              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
-              <div className="flex-1">
-                <p className="font-body">{errorMsg}</p>
-              </div>
-            </div>
           )}
-
-          <button
-            type="button"
-            onClick={runAnalysis}
-            disabled={loading}
-            className="min-h-14 w-full px-6 py-3.5 rounded-2xl bg-light-primary text-light-on-primary font-label text-base font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:bg-light-primary-container transition-colors disabled:opacity-70 cursor-pointer whitespace-nowrap"
-          >
-            {loading ? (
-              <>
-                <Loader2 className="w-6 h-6 animate-spin" aria-hidden="true" />
-                <span>กำลังให้ AI วิเคราะห์ความเสี่ยง...</span>
-              </>
-            ) : (
-              <>
-                <Brain className="w-6 h-6" aria-hidden="true" />
-                <span>ให้ AI วิเคราะห์ความเสี่ยง</span>
-              </>
-            )}
-          </button>
-        </section>
-
-        {/* OCR / Image Upload Card */}
-        <section className="bg-light-surface rounded-2xl p-4 border border-dashed border-light-outline flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
-              <ImagePlus className="w-6 h-6" aria-hidden="true" />
-            </div>
-            <div>
-              <h2 className="font-title text-lg font-semibold text-light-on-surface">
-                เลือกรูปภาพหน้าจอ / QR (สูงสุด 4 MB)
-              </h2>
-              <p className="font-body text-sm text-light-on-surface-variant">
-                ระบบ OCR จะอ่านข้อความในภาพให้แล้ววิเคราะห์ความเสี่ยง
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="min-h-[44px] px-4 rounded-xl bg-light-secondary-container text-light-on-secondary-container font-label text-sm font-semibold cursor-pointer whitespace-nowrap"
-            >
-              อัปโหลดรูปภาพ
-            </button>
-          </div>
-        </section>
+        </div>
       </main>
     </AppShell>
   );

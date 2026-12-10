@@ -278,7 +278,7 @@ export default function AuthPage() {
           <div className="w-12" />
         </header>
 
-        {/* Onboarding view when signed in with Firebase Auth but no Firestore profile yet */}
+        {/* Onboarding view */}
         {firebaseUser && needsOnboarding ? (
           <motion.main
             initial={{ opacity: 0, y: 10 }}
@@ -287,19 +287,19 @@ export default function AuthPage() {
           >
             <div className="flex flex-col gap-1">
               <h1 className="font-headline text-2xl font-bold text-light-primary">
-                ตั้งค่าโปรไฟล์เริ่มต้น
+                ตั้งค่าข้อมูลของคุณ
               </h1>
-              <p className="font-body text-base text-light-on-surface-variant">
-                เลือกบทบาทของคุณเพื่อเตรียมหน้าจอและสิทธิ์ความปลอดภัยที่เหมาะสม
+              <p className="font-body text-lg text-light-on-surface-variant">
+                เลือกบทบาทและกรอกชื่อสั้นๆ
               </p>
             </div>
 
             <form onSubmit={handleOnboardingSubmit} className="flex flex-col gap-5">
               <div className="flex flex-col gap-2">
-                <span className="font-label text-base font-semibold text-light-on-surface">
-                  บทบาทผู้ใช้งาน
+                <span className="font-label text-lg font-semibold text-light-on-surface">
+                  คุณคือ
                 </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-3">
                   {ROLES.map((role) => {
                     const Icon = role.icon;
                     const active = selectedRole === role.id;
@@ -308,23 +308,14 @@ export default function AuthPage() {
                         key={role.id}
                         type="button"
                         onClick={() => setSelectedRole(role.id)}
-                        className={`p-4 rounded-2xl text-left flex flex-col gap-1.5 transition-colors cursor-pointer ${
+                        className={`min-h-[76px] p-4 rounded-2xl text-center flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                           active
                             ? 'bg-light-primary text-light-on-primary border-2 border-light-primary shadow-sm'
                             : 'bg-light-surface text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low'
                         }`}
                       >
-                        <div className="flex items-center gap-2">
-                          <Icon className="w-5 h-5" aria-hidden="true" />
-                          <span className="font-title text-lg font-semibold">{role.label}</span>
-                        </div>
-                        <p
-                          className={`font-body text-sm ${
-                            active ? 'text-light-on-primary-container' : 'text-light-on-surface-variant'
-                          }`}
-                        >
-                          {role.desc}
-                        </p>
+                        <Icon className="w-6 h-6" aria-hidden="true" />
+                        <span className="font-title text-lg font-semibold">{role.label}</span>
                       </button>
                     );
                   })}
@@ -332,28 +323,28 @@ export default function AuthPage() {
               </div>
 
               <label className="flex flex-col gap-1.5">
-                <span className="font-label text-base font-semibold text-light-on-surface">
-                  ชื่อ-นามสกุล (หรือชื่อที่เรียกในครอบครัว)
+                <span className="font-label text-lg font-semibold text-light-on-surface">
+                  ชื่อเล่น หรือ ชื่อของคุณ
                 </span>
                 <input
                   type="text"
                   value={effectiveName}
                   onChange={(e) => setNameInput(e.target.value)}
-                  placeholder="เช่น คุณสมศรี ใจดี"
+                  placeholder="เช่น คุณสมศรี"
                   className="min-h-14 px-4 rounded-2xl bg-light-surface border border-light-outline text-light-on-surface font-body text-lg focus:outline-none focus:ring-2 focus:ring-light-secondary"
                 />
               </label>
 
               <label className="flex flex-col gap-1.5">
-                <span className="font-label text-base font-semibold text-light-on-surface">
-                  เบอร์โทรศัพท์ติดต่อ (สำหรับโทรด่วนในครอบครัว)
+                <span className="font-label text-lg font-semibold text-light-on-surface">
+                  เบอร์โทรศัพท์
                 </span>
                 <input
                   type="tel"
                   value={effectivePhone}
                   onChange={(e) => setPhoneProfileInput(e.target.value)}
                   placeholder="08X-XXX-XXXX"
-                  className="min-h-14 px-4 rounded-2xl bg-light-surface border border-light-outline text-light-on-surface font-mono text-base tabular-nums focus:outline-none focus:ring-2 focus:ring-light-secondary"
+                  className="min-h-14 px-4 rounded-2xl bg-light-surface border border-light-outline text-light-on-surface font-mono text-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-light-secondary"
                 />
               </label>
 
@@ -362,18 +353,18 @@ export default function AuthPage() {
                   <div className="flex items-center gap-2 text-light-primary">
                     <KeyRound className="w-5 h-5" aria-hidden="true" />
                     <span className="font-title text-base font-semibold">
-                      เชื่อมบัญชีผู้สูงอายุทันที (ไม่บังคับ กรอกภายหลังได้)
+                      รหัสเชิญ 6 หลักจากผู้สูงอายุ (กรอกทีหลังได้)
                     </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <label className="flex flex-col gap-1">
-                      <span className="font-label text-sm font-medium">รหัสเชิญ 6 หลัก</span>
+                      <span className="font-label text-sm font-medium">รหัส 6 หลัก</span>
                       <input
                         type="text"
                         maxLength={6}
                         value={inviteCodeToJoin}
                         onChange={(e) => setInviteCodeToJoin(e.target.value.toUpperCase())}
-                        placeholder="เช่น A7K9M2"
+                        placeholder="A7K9M2"
                         className="min-h-[48px] px-3.5 rounded-xl bg-light-surface border border-light-outline font-mono text-base uppercase tracking-widest"
                       />
                     </label>
@@ -394,7 +385,7 @@ export default function AuthPage() {
               {errorMsg && (
                 <div
                   role="alert"
-                  className="rounded-xl bg-danger-container text-on-danger-container p-3.5 flex items-start gap-2 text-sm"
+                  className="rounded-xl bg-danger-container text-on-danger-container p-3.5 flex items-start gap-2 text-base"
                 >
                   <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
                   <p className="font-body">{errorMsg}</p>
@@ -405,17 +396,17 @@ export default function AuthPage() {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="min-h-[56px] w-full px-6 py-3 rounded-2xl bg-light-primary text-light-on-primary font-label text-base font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:bg-light-primary-container disabled:opacity-60 cursor-pointer"
+                  className="min-h-[60px] w-full px-6 py-3 rounded-2xl bg-light-primary text-light-on-primary font-label text-lg font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:bg-light-primary-container disabled:opacity-60 cursor-pointer"
                 >
                   {busy && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}
-                  <span>บันทึกและเริ่มใช้งาน SENTINEL</span>
+                  <span>เริ่มใช้งาน</span>
                 </button>
                 <button
                   type="button"
                   onClick={signOutUser}
                   className="min-h-[44px] w-full rounded-xl text-sm font-label text-light-on-surface-variant hover:underline cursor-pointer"
                 >
-                  เปลี่ยนบัญชีอื่น / ออกจากระบบ
+                  เปลี่ยนบัญชีอื่น
                 </button>
               </div>
             </form>
@@ -423,19 +414,19 @@ export default function AuthPage() {
         ) : (
           <main className="lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start">
             {/* Intro */}
-            <div className="lg:col-span-5 flex flex-col gap-4 mb-6 lg:mb-0">
-              <h1 className="font-headline text-[26px] font-bold text-light-primary leading-tight">
-                เข้าสู่ระบบอย่างปลอดภัย
+            <div className="lg:col-span-5 flex flex-col gap-3 mb-5 lg:mb-0">
+              <h1 className="font-headline text-[28px] font-bold text-light-primary leading-tight">
+                เข้าสู่ระบบ
               </h1>
-              <p className="font-body text-lg text-light-on-surface-variant leading-relaxed">
-                เลือกวิธีเข้าสู่ระบบที่สะดวกสำหรับคุณหรือให้ลูกหลานช่วยตั้งค่าให้ได้ทันที
+              <p className="font-body text-lg text-light-on-surface-variant">
+                เลือกวิธีเข้าใช้งานที่สะดวก
               </p>
 
-              <div className="rounded-2xl bg-light-secondary-container text-light-on-secondary-container p-4 flex items-start gap-3">
-                <Lock className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
-                <p className="font-body text-base leading-relaxed">
-                  ข้อมูลการสแกนและหลักฐานของคุณถูกเก็บแยกเป็นส่วนตัว ครอบครัวจะเห็นเฉพาะรายการที่คุณเปิดสิทธิ์หรือกดส่งเท่านั้น
-                </p>
+              <div className="inline-flex items-center gap-2.5 rounded-2xl bg-light-secondary-container text-light-on-secondary-container px-4 py-3">
+                <Lock className="w-5 h-5 shrink-0" aria-hidden="true" />
+                <span className="font-body text-base">
+                  ปลอดภัย · ไม่แอบอ่านแชต
+                </span>
               </div>
             </div>
 
@@ -454,13 +445,13 @@ export default function AuthPage() {
                     setAuthMethod('google');
                     setErrorMsg('');
                   }}
-                  className={`min-h-[46px] rounded-xl font-label text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[48px] rounded-xl font-label text-sm sm:text-base font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     authMethod === 'google'
                       ? 'bg-light-surface text-light-primary shadow-sm'
                       : 'text-light-on-surface-variant hover:text-light-primary'
                   }`}
                 >
-                  Google
+                  บัญชี Google
                 </button>
                 <button
                   type="button"
@@ -468,13 +459,13 @@ export default function AuthPage() {
                     setAuthMethod('phone');
                     setErrorMsg('');
                   }}
-                  className={`min-h-[46px] rounded-xl font-label text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[48px] rounded-xl font-label text-sm sm:text-base font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     authMethod === 'phone'
                       ? 'bg-light-surface text-light-primary shadow-sm'
                       : 'text-light-on-surface-variant hover:text-light-primary'
                   }`}
                 >
-                  เบอร์โทร OTP
+                  ใช้เบอร์โทร
                 </button>
                 <button
                   type="button"
@@ -482,7 +473,7 @@ export default function AuthPage() {
                     setAuthMethod('email');
                     setErrorMsg('');
                   }}
-                  className={`min-h-[46px] rounded-xl font-label text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[48px] rounded-xl font-label text-sm sm:text-base font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     authMethod === 'email'
                       ? 'bg-light-surface text-light-primary shadow-sm'
                       : 'text-light-on-surface-variant hover:text-light-primary'
@@ -495,7 +486,7 @@ export default function AuthPage() {
               {errorMsg && (
                 <div
                   role="alert"
-                  className="rounded-xl bg-danger-container text-on-danger-container p-3.5 flex items-start gap-2 text-sm"
+                  className="rounded-xl bg-danger-container text-on-danger-container p-3.5 flex items-start gap-2 text-base"
                 >
                   <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
                   <p className="font-body">{errorMsg}</p>
@@ -505,21 +496,21 @@ export default function AuthPage() {
               {/* 1. Google Sign-In */}
               {authMethod === 'google' && (
                 <div className="flex flex-col gap-4 py-2">
-                  <p className="font-body text-base text-light-on-surface-variant leading-relaxed">
-                    แนะนำสำหรับผู้ใช้งานทั่วไปและลูกหลาน: แตะปุ่มด้านล่างเพื่อเข้าสู่ระบบด้วยบัญชี Google ได้ทันทีโดยไม่ต้องจำรหัสผ่าน
+                  <p className="font-body text-lg text-light-on-surface-variant">
+                    กดปุ่มด้านล่างเพื่อเข้าใช้งานทันที ไม่ต้องจำรหัสผ่าน
                   </p>
                   <button
                     type="button"
                     disabled={busy}
                     onClick={handleGoogleSignIn}
-                    className="min-h-[56px] w-full px-6 py-3 rounded-2xl bg-light-primary text-light-on-primary font-label text-base font-semibold inline-flex items-center justify-center gap-2.5 shadow-sm hover:bg-light-primary-container transition-colors disabled:opacity-60 cursor-pointer"
+                    className="min-h-[60px] w-full px-6 py-3 rounded-2xl bg-light-primary text-light-on-primary font-label text-lg font-semibold inline-flex items-center justify-center gap-2.5 shadow-sm hover:bg-light-primary-container transition-colors disabled:opacity-60 cursor-pointer"
                   >
                     {busy ? (
                       <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
                     ) : (
                       <LogIn className="w-5 h-5" aria-hidden="true" />
                     )}
-                    <span>เข้าสู่ระบบด้วยบัญชี Google</span>
+                    <span>เข้าสู่ระบบด้วย Google</span>
                   </button>
                 </div>
               )}
@@ -530,8 +521,8 @@ export default function AuthPage() {
                   {!confirmationResult ? (
                     <form onSubmit={handleSendPhoneOtp} className="flex flex-col gap-4">
                       <label className="flex flex-col gap-1.5">
-                        <span className="font-label text-base font-semibold text-light-on-surface">
-                          หมายเลขโทรศัพท์มือถือ
+                        <span className="font-label text-lg font-semibold text-light-on-surface">
+                          เบอร์โทรศัพท์มือถือ
                         </span>
                         <div className="relative flex items-center">
                           <Phone
@@ -544,28 +535,25 @@ export default function AuthPage() {
                             value={phoneAuthInput}
                             onChange={(e) => setPhoneAuthInput(e.target.value)}
                             placeholder="08X-XXX-XXXX"
-                            className="w-full min-h-14 pl-12 pr-4 rounded-2xl bg-light-surface border border-light-outline text-light-on-surface font-mono text-base tabular-nums focus:outline-none focus:ring-2 focus:ring-light-secondary"
+                            className="w-full min-h-14 pl-12 pr-4 rounded-2xl bg-light-surface border border-light-outline text-light-on-surface font-mono text-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-light-secondary"
                           />
                         </div>
-                        <span className="font-body text-sm text-light-on-surface-variant">
-                          ระบบจะส่งรหัสยืนยัน (OTP) 6 หลักทาง SMS ไปยังเบอร์นี้
-                        </span>
                       </label>
 
                       <button
                         type="submit"
                         disabled={busy}
-                        className="min-h-[56px] w-full px-6 py-3 rounded-2xl bg-light-primary text-light-on-primary font-label text-base font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:bg-light-primary-container disabled:opacity-60 cursor-pointer"
+                        className="min-h-[60px] w-full px-6 py-3 rounded-2xl bg-light-primary text-light-on-primary font-label text-lg font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:bg-light-primary-container disabled:opacity-60 cursor-pointer"
                       >
                         {busy && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}
-                        <span>ส่งรหัส OTP ยืนยันตัวตน</span>
+                        <span>ส่งรหัส OTP</span>
                       </button>
                     </form>
                   ) : (
                     <form onSubmit={handleVerifyPhoneOtp} className="flex flex-col gap-4">
                       <label className="flex flex-col gap-1.5">
-                        <span className="font-label text-base font-semibold text-light-on-surface">
-                          กรอกรหัส OTP 6 หลักที่ได้รับทาง SMS
+                        <span className="font-label text-lg font-semibold text-light-on-surface">
+                          กรอกรหัส 6 หลักจาก SMS
                         </span>
                         <input
                           type="text"
@@ -584,17 +572,17 @@ export default function AuthPage() {
                             setConfirmationResult(null);
                             setOtpCode('');
                           }}
-                          className="min-h-[48px] rounded-2xl bg-light-surface border border-light-outline font-label text-base font-semibold cursor-pointer"
+                          className="min-h-[52px] rounded-2xl bg-light-surface border border-light-outline font-label text-base font-semibold cursor-pointer"
                         >
                           กรอกเบอร์ใหม่
                         </button>
                         <button
                           type="submit"
                           disabled={busy}
-                          className="min-h-[48px] rounded-2xl bg-light-primary text-light-on-primary font-label text-base font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+                          className="min-h-[52px] rounded-2xl bg-light-primary text-light-on-primary font-label text-base font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
                         >
                           {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-                          <span>ยืนยัน OTP</span>
+                          <span>ยืนยัน</span>
                         </button>
                       </div>
                     </form>
@@ -609,7 +597,7 @@ export default function AuthPage() {
                     <button
                       type="button"
                       onClick={() => setEmailMode('login')}
-                      className={`min-h-[40px] rounded-lg font-label text-sm font-semibold cursor-pointer ${
+                      className={`min-h-[42px] rounded-lg font-label text-base font-semibold cursor-pointer ${
                         emailMode === 'login'
                           ? 'bg-light-surface text-light-primary shadow-xs'
                           : 'text-light-on-surface-variant'
@@ -620,18 +608,18 @@ export default function AuthPage() {
                     <button
                       type="button"
                       onClick={() => setEmailMode('register')}
-                      className={`min-h-[40px] rounded-lg font-label text-sm font-semibold cursor-pointer ${
+                      className={`min-h-[42px] rounded-lg font-label text-base font-semibold cursor-pointer ${
                         emailMode === 'register'
                           ? 'bg-light-surface text-light-primary shadow-xs'
                           : 'text-light-on-surface-variant'
                       }`}
                     >
-                      สมัครสมาชิกใหม่
+                      สมัครใหม่
                     </button>
                   </div>
 
                   <label className="flex flex-col gap-1.5">
-                    <span className="font-label text-base font-semibold text-light-on-surface">
+                    <span className="font-label text-lg font-semibold text-light-on-surface">
                       อีเมล
                     </span>
                     <div className="relative flex items-center">
@@ -644,14 +632,14 @@ export default function AuthPage() {
                         value={emailInput}
                         onChange={(e) => setEmailInput(e.target.value)}
                         placeholder="name@example.com"
-                        className="w-full min-h-14 pl-12 pr-4 rounded-2xl bg-light-surface border border-light-outline text-light-on-surface font-body text-base focus:outline-none focus:ring-2 focus:ring-light-secondary"
+                        className="w-full min-h-14 pl-12 pr-4 rounded-2xl bg-light-surface border border-light-outline text-light-on-surface font-body text-lg focus:outline-none focus:ring-2 focus:ring-light-secondary"
                       />
                     </div>
                   </label>
 
                   <label className="flex flex-col gap-1.5">
-                    <span className="font-label text-base font-semibold text-light-on-surface">
-                      รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)
+                    <span className="font-label text-lg font-semibold text-light-on-surface">
+                      รหัสผ่าน
                     </span>
                     <div className="relative flex items-center">
                       <Lock
@@ -662,8 +650,8 @@ export default function AuthPage() {
                         type="password"
                         value={passwordInput}
                         onChange={(e) => setPasswordInput(e.target.value)}
-                        placeholder="••••••"
-                        className="w-full min-h-14 pl-12 pr-4 rounded-2xl bg-light-surface border border-light-outline text-light-on-surface font-body text-base focus:outline-none focus:ring-2 focus:ring-light-secondary"
+                        placeholder="อย่างน้อย 6 ตัว"
+                        className="w-full min-h-14 pl-12 pr-4 rounded-2xl bg-light-surface border border-light-outline text-light-on-surface font-body text-lg focus:outline-none focus:ring-2 focus:ring-light-secondary"
                       />
                     </div>
                   </label>
@@ -671,11 +659,11 @@ export default function AuthPage() {
                   <button
                     type="submit"
                     disabled={busy}
-                    className="min-h-[56px] w-full px-6 py-3 rounded-2xl bg-light-primary text-light-on-primary font-label text-base font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:bg-light-primary-container disabled:opacity-60 cursor-pointer"
+                    className="min-h-[60px] w-full px-6 py-3 rounded-2xl bg-light-primary text-light-on-primary font-label text-lg font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:bg-light-primary-container disabled:opacity-60 cursor-pointer"
                   >
                     {busy && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}
                     <span>
-                      {emailMode === 'register' ? 'สร้างบัญชีด้วยอีเมล' : 'เข้าสู่ระบบด้วยอีเมล'}
+                      {emailMode === 'register' ? 'สมัครใช้งาน' : 'เข้าสู่ระบบ'}
                     </span>
                   </button>
                 </form>

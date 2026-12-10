@@ -7,7 +7,6 @@ import {
   Volume2,
   Info,
   Phone,
-  FileText,
   ExternalLink,
   Download,
   Printer,
@@ -106,12 +105,11 @@ export default function CyberPoliceAssistPage() {
         {/* Honest Status Alert */}
         <div
           role="alert"
-          className="rounded-2xl bg-caution-container text-on-caution-container p-4 flex items-start gap-3 border border-caution/30 print:hidden"
+          className="rounded-2xl bg-caution-container text-on-caution-container p-4 flex items-center gap-3 border border-caution/30 print:hidden"
         >
-          <Info className="w-6 h-6 shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="font-body text-base leading-relaxed">
-            <strong>หมายเหตุสำคัญ:</strong> หน้านี้ช่วยจัดเตรียมแฟ้มหลักฐานให้คุณเท่านั้น{' '}
-            <strong>ระบบยังไม่ได้ส่งข้อมูลไปยังตำรวจโดยอัตโนมัติ</strong>
+          <Info className="w-6 h-6 shrink-0" aria-hidden="true" />
+          <p className="font-body text-base">
+            หน้านี้ช่วยรวมเอกสารไว้ไปแจ้งความ (ยังไม่ส่งให้ตำรวจอัตโนมัติ)
           </p>
         </div>
 
@@ -119,16 +117,13 @@ export default function CyberPoliceAssistPage() {
         <section className="bg-light-primary text-light-on-primary rounded-3xl p-5 flex items-center justify-between gap-4 shadow-sm print:hidden">
           <div>
             <p className="font-label text-sm font-medium text-light-inverse-primary">
-              สายด่วนศูนย์ AOC ตำรวจไซเบอร์
+              สายด่วนตำรวจไซเบอร์
             </p>
             <p className="font-display text-3xl font-bold tabular-nums mt-0.5">1441</p>
-            <p className="font-body text-sm text-light-on-primary-container mt-0.5">
-              ปรึกษาและระงับบัญชีม้าตลอด 24 ชั่วโมง
-            </p>
           </div>
           <a
             href="tel:1441"
-            className="min-h-[52px] px-5 rounded-2xl bg-light-secondary text-light-on-secondary font-label text-base font-semibold inline-flex items-center gap-2 shrink-0 hover:bg-light-tertiary transition-colors whitespace-nowrap"
+            className="min-h-[54px] px-5 rounded-2xl bg-light-secondary text-light-on-secondary font-label text-lg font-semibold inline-flex items-center gap-2 shrink-0 hover:bg-light-tertiary transition-colors whitespace-nowrap"
           >
             <Phone className="w-5 h-5" aria-hidden="true" />
             <span>โทร 1441</span>
@@ -138,12 +133,12 @@ export default function CyberPoliceAssistPage() {
         {/* Chronological Incident Summary */}
         <section className="bg-light-surface rounded-2xl p-5 border border-light-outline-variant shadow-sm flex flex-col gap-4 print:border-0 print:shadow-none print:p-0">
           <h2 className="font-headline text-xl font-semibold text-light-primary">
-            สรุปเหตุการณ์ตามลำดับเวลา ({orderedEvents.length} รายการ)
+            รายการหลักฐาน ({orderedEvents.length} รายการ)
           </h2>
 
           {orderedEvents.length === 0 ? (
             <p className="font-body text-base text-light-on-surface-variant">
-              ยังไม่มีรายการหลักฐานในแฟ้ม กรุณาสแกนและบันทึกหลักฐานก่อนจัดทำรายงาน
+              ยังไม่มีรายการหลักฐาน
             </p>
           ) : (
             <ol className="flex flex-col divide-y divide-light-outline-variant/60">
@@ -154,17 +149,13 @@ export default function CyberPoliceAssistPage() {
                   </span>
                   <div className="min-w-0 flex-1 flex flex-col gap-1">
                     <p className="font-mono text-xs text-light-secondary tabular-nums">
-                      {ev.dateLabel} · {ev.timeLabel} · {ev.shortCode}
+                      {ev.dateLabel} · {ev.timeLabel}
                     </p>
                     <p className="font-title text-base font-semibold text-light-on-surface">
                       {ev.title}
                     </p>
-                    <p className="font-body text-sm text-light-on-surface-variant break-words">
-                      ข้อความ: &ldquo;{ev.originalText}&rdquo;
-                    </p>
-                    <p className="font-body text-xs text-light-on-surface-variant">
-                      ผู้ส่ง: {ev.senderOrSource}
-                      {ev.detectedLink ? ` · ลิงก์: ${ev.detectedLink}` : ''}
+                    <p className="font-body text-sm text-light-on-surface-variant break-words line-clamp-2 print:line-clamp-none">
+                      &ldquo;{ev.originalText}&rdquo;
                     </p>
                   </div>
                 </li>
@@ -181,10 +172,8 @@ export default function CyberPoliceAssistPage() {
             onChange={(e) => setConfirmed(e.target.checked)}
             className="w-6 h-6 rounded border-light-outline text-light-primary focus:ring-light-secondary shrink-0"
           />
-          <span className="font-body text-lg text-light-on-surface leading-relaxed">
-            ข้าพเจ้าได้ตรวจสอบรายละเอียดและยืนยันว่าหลักฐานทั้ง{' '}
-            <span className="tabular-nums font-semibold">{evidenceList.length}</span>{' '}
-            รายการถูกต้องตรงตามเหตุการณ์จริง
+          <span className="font-body text-lg text-light-on-surface">
+            ยืนยันว่าหลักฐานทั้งหมดเป็นความจริง
           </span>
         </label>
 
@@ -216,7 +205,7 @@ export default function CyberPoliceAssistPage() {
               }`}
             >
               <Download className="w-5 h-5" aria-hidden="true" />
-              <span>ดาวน์โหลดไฟล์สรุป (.txt)</span>
+              <span>ดาวน์โหลดสรุป</span>
             </button>
           </div>
 
@@ -224,15 +213,11 @@ export default function CyberPoliceAssistPage() {
             href="https://www.thaipoliceonline.go.th/"
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[56px] w-full px-6 py-3.5 rounded-2xl bg-light-secondary text-light-on-secondary font-label text-base font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:bg-light-tertiary transition-colors whitespace-nowrap"
+            className="min-h-[56px] w-full px-6 py-3.5 rounded-2xl bg-light-secondary text-light-on-secondary font-label text-lg font-semibold inline-flex items-center justify-center gap-2 shadow-sm hover:bg-light-tertiary transition-colors whitespace-nowrap"
           >
             <ExternalLink className="w-5 h-5" aria-hidden="true" />
             <span>เปิดเว็บแจ้งความตำรวจไซเบอร์</span>
           </a>
-          <p className="text-center font-mono text-xs text-light-on-surface-variant flex items-center justify-center gap-1.5">
-            <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>https://www.thaipoliceonline.go.th/</span>
-          </p>
         </section>
       </main>
     </AppShell>
